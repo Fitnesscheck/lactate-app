@@ -273,19 +273,6 @@
   /* threshold-engine View popup: best-fit / curve switch */
   .te-vm{background:#16201B;color:var(--cream);border:1px solid #2A3A33;border-radius:999px;padding:4px 14px;font-size:12px;font-family:inherit;cursor:pointer;}
   .te-vm.on{background:#1D9E75;color:#08120d;border-color:#1D9E75;font-weight:600;}
-  /* VO2 & breathing readings panel (editor only) */
-  .rd-wrap{max-height:280px;overflow:auto;border:1px solid #2A3A33;border-radius:8px;}
-  table.rd-table{border-collapse:collapse;width:100%;font-size:12px;color:var(--cream);}
-  table.rd-table th{position:sticky;top:0;background:#16201B;color:#8FA096;font-weight:500;text-align:right;padding:5px 7px;font-size:11px;}
-  table.rd-table td{padding:3px 7px;text-align:right;border-top:1px solid #1d2a24;min-width:44px;}
-  table.rd-table td.n,table.rd-table td.tag{color:#8FA096;font-size:11px;}
-  table.rd-table tr.est td{background:rgba(224,180,60,0.10);}
-  table.rd-table tr.est td.tag{color:#f0c674;}
-  .rd-x{background:transparent;border:none;color:#8FA096;cursor:pointer;font-size:12px;}
-  .rd-empty{color:#8FA096;font-size:12px;padding:10px;}
-  /* stage table: a faint editor-only tint on an estimated stage (never printed, no wording) */
-  tr[data-est]{background:rgba(224,180,60,0.10);}
-  @media print{tr[data-est]{background:none !important;}}
   /* ===== Doctor's notes (cloud reports only) - never printed ===== */
   #fc-notes-fab{position:fixed;right:18px;bottom:18px;z-index:9000;display:none;align-items:center;gap:7px;background:#1D9E75;color:#08120d;border:none;border-radius:999px;padding:11px 17px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 3px 14px rgba(0,0,0,0.3);}
   #fc-notes-fab.on{display:inline-flex;}
@@ -402,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v121</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v122</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -520,28 +507,6 @@
     </div>
   </div>
   <div class="cb-status" id="be-status">Workflow: collect or extract the data (Data collection) &rarr; verify the table &rarr; compute thresholds &rarr; enter the context note &rarr; Draft &rarr; edit the prose &rarr; Save to library.</div>
-</details>
-<details class="chart-builder no-print" id="readings-panel">
-  <summary><span class="cb-arrow">&#9656;</span> &#128200; VO&#8322; &amp; breathing readings &mdash; type in, join two halves, estimate missing</summary>
-  <div class="cb-inner" style="flex-direction:column;align-items:stretch;gap:10px;">
-    <div style="font-size:12px;color:#8FA096;line-height:1.5;">One row per 30 seconds. Paste straight from Excel &mdash; with the header row (e.g. the whole DataAverage sheet) the columns are found automatically; without one, use this order: Time, Target, VO&#8322;, HR, Rf, Tv, Ve, RPM. For a test split in two, paste the first half with &ldquo;Use as the readings&rdquo;, then the second with &ldquo;Add as next half&rdquo;. Each paste goes straight onto the report (open a Combined or VO&#8322; report first &mdash; a lactate-only report is switched to a VO&#8322; one).</div>
-    <textarea id="rd-paste" rows="4" placeholder="Paste rows here&hellip;" style="width:100%;box-sizing:border-box;background:#16201B;color:var(--cream);border:1px solid #2A3A33;border-radius:8px;padding:8px 10px;font-size:12px;font-family:inherit;"></textarea>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn" id="rd-replace">Use as the readings</button>
-      <button class="btn cb-btn2" id="rd-append">Add as next half</button>
-      <button class="btn cb-btn2" id="rd-fromstages">Start from the stage table</button>
-      <button class="btn cb-btn2" id="rd-lost">+ Lost stage&hellip;</button>
-    </div>
-    <div class="rd-wrap" id="rd-table-wrap"></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-      <button class="btn" id="rd-estimate">Estimate missing readings</button>
-      <button class="btn" id="rd-apply" style="background:#1D9E75;color:#08120d;">Apply to report</button>
-      <button class="btn cb-btn2" id="rd-clear">Clear</button>
-      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#9fdcc6;cursor:pointer;"><input type="checkbox" id="rd-rests"> include rest periods in the graphs</label>
-    </div>
-    <label style="display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#9fdcc6;cursor:pointer;line-height:1.45;"><input type="checkbox" id="rd-useest" style="margin-top:2px;"> <span>Use estimated stages in economy &amp; fractional utilisation <span style="color:#8FA096;">(off by default - they are otherwise left out; VO&#8322; max always comes from measured readings only)</span></span></label>
-  </div>
-  <div class="cb-status" id="rd-status">Paste the readings, then &ldquo;Apply to report&rdquo; builds the stage table and both VO&#8322; graphs from them.</div>
 </details>
 <details class="chart-builder no-print" id="drafts-panel">
   <summary><span class="cb-arrow">&#9656;</span> Saved reports (this device) &mdash; autosaves as you edit</summary>
@@ -1469,7 +1434,7 @@ function computeVo2Graph(){
                  speed:isNaN(sp)?o.speed:sp,
                  vo2:isNaN(v)?o.vo2:v,
                  hr:(h===''?null:(isNaN(parseFloat(h))?o.hr:parseFloat(h))),
-                 samples:o.samples||null, rpm_all:o.rpm_all||null, est:tr.hasAttribute('data-est')});
+                 samples:o.samples||null, rpm_all:o.rpm_all||null});
     });
     if(next.length)report.vo2.stages=next;
   }
@@ -1556,7 +1521,7 @@ function vo2Recommendations(){
     retestBlock()+'</div>';
 }
 function vo2StageRow(s){
-  return '<tr data-block'+(s.est?' data-est="1"':'')+'><td class="first" contenteditable="true">'+s.step+'</td><td contenteditable="true">'+s.speed+'</td><td contenteditable="true">'+s.vo2+'</td><td contenteditable="true">'+(s.hr==null?'':s.hr)+'</td><td class="rmcell no-print"><button class="rm" data-rm title="Remove stage">✕</button></td></tr>';
+  return '<tr data-block><td class="first" contenteditable="true">'+s.step+'</td><td contenteditable="true">'+s.speed+'</td><td contenteditable="true">'+s.vo2+'</td><td contenteditable="true">'+(s.hr==null?'':s.hr)+'</td><td class="rmcell no-print"><button class="rm" data-rm title="Remove stage">✕</button></td></tr>';
 }
 function vo2Appendix(){
   var v=report.vo2;
@@ -1667,16 +1632,11 @@ var RE_BANDS=[  /* running-economy reference bands (ml/kg/km) - edit as needed *
   {to:300,label:"Poor",color:"#F0685C"}
 ];
 var RE_MIN=160;
-/* Estimated stages (from the VO2 & breathing readings panel) are kept out of economy and fractional
-   utilisation unless the doctor ticks "use estimated stages" (body attribute, saved with the report). */
-function fcUseEst(){return document.body.getAttribute('data-fc-use-est')==='1';}
-function fcSkipEstRow(tr){return tr.hasAttribute('data-est')&&!fcUseEst();}
-function fcSkipEstStage(s){return !!s.est&&!fcUseEst();}
 function econStages(){
   var rows=[];
-  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||fcSkipEstRow(tr))return;   /* estimated stages feed economy only if allowed */
+  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3)return;
     var x=parseFloat(c[1].textContent),vo=parseFloat(c[2].textContent);if(!isNaN(x)&&x>0&&!isNaN(vo))rows.push([x,vo]);});
-  if(!rows.length)rows=((report.vo2&&report.vo2.stages)||[]).filter(function(s){return !fcSkipEstStage(s);}).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];}).filter(function(p){return !isNaN(p[0])&&p[0]>0&&!isNaN(p[1]);});
+  if(!rows.length)rows=((report.vo2&&report.vo2.stages)||[]).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];}).filter(function(p){return !isNaN(p[0])&&p[0]>0&&!isNaN(p[1]);});
   return rows.map(function(p){return [p[0], p[1]*60/p[0]];});   // [workRate, economy]
 }
 function movingAvg2(pts){var o=[];for(var i=1;i<pts.length;i++)o.push([pts[i][0],(pts[i-1][1]+pts[i][1])/2]);return o;}
@@ -1772,8 +1732,8 @@ function econWorkTableHtml(){
   var run=HASPACE(), unit=run?'ml/kg/km':'ml/kg/W', wlab=run?'Speed (km/h)':'Power (W)', rows=[];
   function push(w,vo2){ if(!isNaN(w)&&!isNaN(vo2)&&w>0)rows.push('<tr><td>'+w+'</td><td>'+vo2+'</td><td>'+(Math.round(vo2*60/w*10)/10)+'</td></tr>'); }
   var body=document.querySelectorAll('#vo2-body tr');
-  if(body.length){ body.forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||fcSkipEstRow(tr))return;push(parseFloat(c[1].textContent),parseFloat(c[2].textContent));}); }
-  if(!rows.length){ (report.vo2.stages||[]).filter(function(s){return !fcSkipEstStage(s);}).forEach(function(s){push(parseFloat(s.speed),parseFloat(s.vo2));}); }
+  if(body.length){ body.forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3)return;push(parseFloat(c[1].textContent),parseFloat(c[2].textContent));}); }
+  if(!rows.length){ (report.vo2.stages||[]).forEach(function(s){push(parseFloat(s.speed),parseFloat(s.vo2));}); }
   if(!rows.length)return '<div class="fu-note">Import the VO₂ stages to show the calculation.</div>';
   return '<table class="vo2-norms"><thead><tr><th>'+wlab+'</th><th>VO₂ (ml/kg/min)</th><th>Economy ('+unit+')</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
@@ -2124,10 +2084,10 @@ function evalQuad(c,x){return c[0]+c[1]*x+c[2]*x*x;}
 /* stage [speed/power, VO2] pairs - live VO2 table if present, else report.vo2.stages */
 function fuStages(){
   var rows=[];
-  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||fcSkipEstRow(tr))return;   /* estimated stages feed fractional utilisation only if allowed */
+  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3)return;
     var sp=parseFloat(c[1].textContent),vo=parseFloat(c[2].textContent);if(!isNaN(sp)&&!isNaN(vo))rows.push([sp,vo]);});
   if(rows.length>=3)return rows;
-  return ((report.vo2&&report.vo2.stages)||[]).filter(function(s){return !fcSkipEstStage(s);}).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];})
+  return ((report.vo2&&report.vo2.stages)||[]).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];})
     .filter(function(p){return !isNaN(p[0])&&!isNaN(p[1]);});
 }
 function fuCompute(){
@@ -3422,7 +3382,7 @@ document.getElementById("stage").addEventListener("click",e=>{
       userPiece:a.user_piece||'-', maskSize:a.mask_size||'-',
       vo2max:d.vo2max, maxHR:d.max_hr, topSpeed:d.top_speed,
       duration:d.duration||a.duration||'',
-      stages:(d.stages||[]).map(function(s){return {step:s.step,speed:s.speed,vo2:s.vo2,hr:s.hr,samples:s.samples||null,rpm_all:s.rpm_all||null,est:!!s.est};}),
+      stages:(d.stages||[]).map(function(s){return {step:s.step,speed:s.speed,vo2:s.vo2,hr:s.hr,samples:s.samples||null,rpm_all:s.rpm_all||null};}),
       /* keep the cropped PDF graphs on report.vo2 so they persist across re-renders,
          test-type switches and saved drafts (the DOM slots alone don't survive). */
       graphs:(d.graphs&&(d.graphs.metabolic||d.graphs.ventilation))?{metabolic:d.graphs.metabolic||'',ventilation:d.graphs.ventilation||''}:null,
@@ -3444,10 +3404,8 @@ document.getElementById("stage").addEventListener("click",e=>{
        combined report) - importing shouldn't switch a combined report back to the
        plain VO2 one. Otherwise switch to the matching VO2 report. */
     var curKind=(TEST_TYPES[report.testType]||{}).kind;
-    var dmod=d.modality||report.modality;   /* treadmill data on a bike report (or the reverse) opens the matching variant, not km/h under "Power (W)" */
-    var vt=(curKind==='vo2'||curKind==='combined') ? ((curKind==='combined'?'combined_':'vo2_')+(dmod==='bike'?'bike':'treadmill'))
+    var vt=(curKind==='vo2'||curKind==='combined') ? report.testType
          : ((d.modality==='bike')?'vo2_bike':'vo2_treadmill');
-    if(!TEST_TYPES[vt])vt=report.testType;
     /* selectTestType re-renders from demo data, which would WIPE the lactate data-
        collection table (its entered values plus the permanent baseline + warm-up
        rows). Capture it first and restore it after, so importing the VO2 files never
@@ -3477,442 +3435,6 @@ document.getElementById("stage").addEventListener("click",e=>{
   };
 })();
 /* ===== END BACKEND / AI INTEGRATION ===== */
-</script>
-<script>
-/* ===== VO₂ & BREATHING READINGS (type in / join two halves / estimate missing) =====
-   For when the VO₂ Master export can't be imported whole (e.g. it failed halfway and the test
-   exists as two halves). One row per 30-second reading; paste from Excel. The readings are
-   turned into stages with the same rule the backend uses (stage = a run of readings at one
-   target power/speed), then pushed through applyVo2() - the same path a file import takes - so
-   the stage table, summary graph, cadence, economy and fractional utilisation all work as usual.
-   The two VO₂ analysis graphs (VO₂/HR and breathing) are drawn from the readings, jagged like
-   the VO₂ Master's, and dropped into the report's graph slots.
-   "Estimate missing readings" fills a lost / thin stage; estimated rows are tagged est., stay
-   out of VO₂ max, economy and fractional utilisation, and are flagged only inside the editor
-   (nothing client-facing). Stored on <body> (data-fc-readings) so it rides save / cloud / upgrade. */
-(function(){
-  var ATTR='data-fc-readings',FLOOR_W=20,FLOOR_KMH=2;
-  var KEYS=['t','tgt','vo2','hr','rf','tv','ve','rpm'];
-  function $(id){return document.getElementById(id);}
-  function num(v){if(v==null)return null;var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n;}
-  function nn(v){return v!=null&&!isNaN(v);}
-  function r1(v){return Math.round(v*10)/10;}
-  function r2(v){return Math.round(v*100)/100;}
-  function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
-  function median(a){var b=a.slice().sort(function(x,y){return x-y;});return b.length?b[Math.floor(b.length/2)]:null;}
-  function status(msg,cls){var el=$('rd-status');if(el){el.textContent=msg;el.className='cb-status '+(cls||'');}}
-  /* the panel is usually collapsed or scrolled out of sight, so also say it where it can't be missed */
-  function toast(msg){try{if(typeof showToast==='function')showToast(msg);}catch(e){}}
-  function fail(msg){status(msg,'err');toast(msg);return false;}
-
-  /* ---------- state (objects in memory, compact arrays on <body>) ---------- */
-  function toObj(a){var o={};KEYS.forEach(function(k,i){o[k]=(a[i]==null?null:a[i]);});o.est=!!a[8];return o;}
-  function toArr(o){return KEYS.map(function(k){return o[k]==null?null:o[k];}).concat([o.est?1:0]);}
-  function getState(){
-    try{var s=JSON.parse(document.body.getAttribute(ATTR)||'null');
-      if(s&&Array.isArray(s.rows))return {rows:s.rows.map(toObj),mod:s.mod||null,rest:s.rest?1:0};}catch(e){}
-    return {rows:[],mod:null,rest:0};
-  }
-  function setState(s){
-    try{if(s.rows.length)document.body.setAttribute(ATTR,JSON.stringify({rows:s.rows.map(toArr),mod:s.mod||null,rest:s.rest?1:0}));
-        else document.body.removeAttribute(ATTR);}catch(e){}
-  }
-  function isPower(s){s=s||getState();if(s.mod)return s.mod==='bike';return (typeof report!=='undefined')&&report.modality==='bike';}
-
-  /* ---------- paste parsing ---------- */
-  function splitLine(l){
-    if(l.indexOf('\t')>=0)return l.split('\t');
-    if(l.split(';').length>2)return l.split(';');
-    if(l.split(',').length>2)return l.split(',');
-    return l.trim().split(/\s+/);
-  }
-  function parsePaste(text){
-    var lines=String(text||'').replace(/\r/g,'').split('\n').filter(function(l){return l.trim()!=='';});
-    if(!lines.length)return {rows:[],mod:null,note:'Nothing to read - paste some rows first.'};
-    var first=splitLine(lines[0]).map(function(c){return c.trim();});
-    var hasHdr=first.some(function(c){return c!==''&&isNaN(parseFloat(c.replace(',','.')));});
-    var idx={},note='',mod=null,body=lines,fallbackPow=false;
-    if(hasHdr){
-      body=lines.slice(1);
-      first.forEach(function(h,i){
-        var k=h.replace(/\s+/g,'').toLowerCase();
-        if(/^time\[s\]/.test(k)){if(idx.t==null)idx.t=i;}
-        else if(/^target(pwr|power)/.test(k))idx.tgtP=i;
-        else if(/^target(spd|speed)/.test(k))idx.tgtS=i;
-        else if(/^vo2\[ml\/kg\/min\]/.test(k))idx.vo2=i;
-        else if(/^hr\[bpm\]/.test(k))idx.hr=i;
-        else if(/^power\[w\]/.test(k))idx.pow=i;
-        else if(/^speed\[km\/h\]/.test(k))idx.spd=i;
-        else if(/^rf\[/.test(k))idx.rf=i;
-        else if(/^tv\[/.test(k))idx.tv=i;
-        else if(/^ve\[/.test(k))idx.ve=i;
-        else if(/^rpm/.test(k))idx.rpm=i;
-      });
-      if(idx.vo2==null)return {rows:[],mod:null,note:'Could not find a VO2[mL/kg/min] column in the header row.'};
-      if(idx.tgtP!=null){idx.tgt=idx.tgtP;mod='bike';}
-      else if(idx.tgtS!=null){idx.tgt=idx.tgtS;mod='treadmill';}
-      else if(idx.pow!=null){idx.tgt=idx.pow;mod='bike';fallbackPow=true;note=' No Target column found - used Power rounded to the nearest 5 W to find the stages.';}
-      else if(idx.spd!=null){idx.tgt=idx.spd;mod='treadmill';note=' No Target column found - used Speed to find the stages.';}
-    }else{
-      KEYS.forEach(function(k,i){idx[k]=i;});
-    }
-    var rows=[];
-    body.forEach(function(l){
-      var c=splitLine(l);
-      var o={t:num(c[idx.t]),tgt:num(c[idx.tgt]),vo2:num(c[idx.vo2]),hr:num(c[idx.hr]),rf:num(c[idx.rf]),tv:num(c[idx.tv]),ve:num(c[idx.ve]),rpm:num(c[idx.rpm]),est:false};
-      if(fallbackPow&&o.tgt!=null)o.tgt=Math.round(o.tgt/5)*5;
-      if(o.vo2==null&&o.tgt==null&&o.hr==null&&o.rf==null&&o.tv==null&&o.ve==null)return;
-      rows.push(o);
-    });
-    return {rows:rows,mod:mod,note:note};
-  }
-  /* a second half's clock restarts at 0 - shift it to carry on after the first half's last reading */
-  function withOffset(newRows,existing){
-    var lastT=null;existing.forEach(function(r){if(r.t!=null&&(lastT==null||r.t>lastT))lastT=r.t;});
-    var ts=newRows.map(function(r){return r.t;}).filter(nn);
-    if(lastT==null||!ts.length||ts[0]>lastT)return newRows;
-    var step=30;if(ts.length>1){var d=[];for(var i=1;i<ts.length;i++)d.push(ts[i]-ts[i-1]);step=median(d)||30;}
-    var off=lastT-(ts[0]-step);
-    newRows.forEach(function(r){if(r.t!=null)r.t=r.t+off;});
-    return newRows;
-  }
-
-  /* ---------- stages (port of the backend's stages_from_data) ---------- */
-  function floorOf(P){return P?FLOOR_W:FLOOR_KMH;}
-  function keyOf(t,P){return t==null?null:(P?Math.round(t/5)*5:Math.round(t*10)/10);}
-  function hasData(r){return r.vo2!=null||r.hr!=null||r.rf!=null||r.tv!=null||r.ve!=null||r.rpm!=null;}
-  function groupRows(rows,P){
-    var g=[],cur=null;
-    rows.forEach(function(r){var k=keyOf(r.tgt,P);if(cur===null||k!==cur.key){cur={key:k,items:[r]};g.push(cur);}else cur.items.push(r);});
-    return g;
-  }
-  /* a real export has >=3 readings per stage and stray 1-reading ramp samples between stages, so
-     demand 3; sparse hand-typed data (about 1 reading per stage) can't, so accept 1 */
-  function minLenFor(groups,P){
-    /* strict (3) as soon as there are two properly populated stages - judged by those, not by a
-       median, because the 1-reading ramp samples between stages outnumber the real stages */
-    var full=groups.filter(function(g){return g.key!=null&&g.key>=floorOf(P)&&g.items.filter(hasData).length>=3;}).length;
-    return full>=2?3:1;
-  }
-  /* hand-typed rows have no clock time (an export's rows always do), so a thin typed stage is
-     never mistaken for a ramp sample */
-  function isTyped(g){return g.items.every(function(r){return r.t==null;});}
-  function deriveStages(rows,P){
-    var groups=groupRows(rows,P),minLen=minLenFor(groups,P),stages=[],step=0;
-    groups.forEach(function(g){
-      if(g.key==null||g.key<floorOf(P)||(g.items.length<minLen&&!isTyped(g)))return;
-      var items=g.items,vals=items.filter(function(r){return r.vo2!=null;});
-      var real=vals.filter(function(r){return !r.est;}),use=real.length?real:vals;
-      if(!use.length)return;                                   /* a placeholder with no numbers yet */
-      step++;
-      var last=use[use.length-1],clean=last;
-      if(use.length>=2&&last.vo2<0.9*use[use.length-2].vo2)clean=use[use.length-2];
-      var m=mean(vals.map(function(r){return r.vo2;}));
-      var plateau=vals.filter(function(r){return r.vo2>=0.88*m;});
-      var rp=plateau.map(function(r){return r.rpm;}).filter(function(v){return v!=null&&v>0;});
-      var rall=items.map(function(r){return r.rpm;}).filter(function(v){return v!=null&&v>0;});
-      stages.push({step:step,speed:g.key,vo2:r1(clean.vo2),hr:clean.hr!=null?Math.round(clean.hr):null,
-        cadence:rp.length?Math.round(mean(rp)):null,
-        samples:plateau.map(function(r){return {t:r.t,vo2:r1(r.vo2),hr:r.hr!=null?Math.round(r.hr):null,rpm:r.rpm!=null?Math.round(r.rpm):null};}),
-        rpm_all:rall.map(Math.round),est:real.length===0,_items:items});
-    });
-    return stages;
-  }
-
-  /* ---------- estimating missing readings ---------- */
-  function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-  function gauss(rnd){var u=0;while(u===0)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd());}
-  var VARS=['vo2','hr','rf','tv','rpm'],DEF_CV={vo2:0.025,hr:0.012,rf:0.05,tv:0.05,rpm:0.03,ve:0.05};
-  function estimate(rows,P){
-    var groups=groupRows(rows,P),minLen=minLenFor(groups,P);
-    function isStage(g){return g.key!=null&&g.key>=floorOf(P)&&(g.items.length>=minLen||isTyped(g)||!g.items.some(hasData));}
-    function realOf(g){return g.items.filter(function(r){return !r.est&&hasData(r);});}
-    var stg=groups.filter(isStage),withReal=stg.filter(function(g){return realOf(g).length>0;});
-    if(withReal.length<2)return {err:'Need at least two measured stages before anything can be estimated.'};
-    /* readings per stage = what the measured stages have (8 for a 4-minute stage of 30 s readings) */
-    var sizes=withReal.map(function(g){return realOf(g).length;}).filter(function(n){return n>=3;});
-    var N=sizes.length?median(sizes):8;
-    /* wiggle size = the relative spread of the real readings around their own stage mean */
-    function stageMean(g,v){var a=realOf(g).map(function(r){return r[v];}).filter(nn);return a.length?mean(a):null;}
-    var PHI=0.35,cv={};
-    VARS.concat(['ve']).forEach(function(v){
-      var per=[];                                           /* one spread per measured stage, then the MEDIAN: the warm-up stage climbs fast and must not set the wiggle for the rest */
-      withReal.forEach(function(g){var a=realOf(g).map(function(r){return r[v];}).filter(nn);
-        if(a.length>=4){var m=mean(a);if(m>0){var sq=0;for(var i=1;i<a.length;i++)sq+=Math.pow((a[i]-a[i-1])/m,2);
-          per.push(Math.sqrt(sq/(a.length-1)/(2*(1-PHI))));}}});   /* first differences: ignores the slow rise through a stage */
-      cv[v]=per.length>=2?median(per):DEF_CV[v];
-    });
-    /* the typical shape of a stage: every measured stage's readings resampled to N points and
-       divided by that stage's own mean, then averaged - it carries the usual rise through a
-       stage, so an estimated stage ends at a level consistent with its neighbours */
-    function profile(v){
-      var cols=[],cnt=0,k;
-      for(k=0;k<N;k++)cols.push([]);
-      withReal.forEach(function(g){
-        var a=realOf(g).map(function(r){return r[v];}).filter(nn);
-        if(a.length<4)return;var m=mean(a);if(!(m>0))return;
-        for(k=0;k<N;k++){var pos=N<=1?0:k*(a.length-1)/(N-1),i0=Math.floor(pos),i1=Math.min(a.length-1,i0+1),f=pos-i0;
-          cols[k].push((a[i0]+(a[i1]-a[i0])*f)/m);}
-        cnt++;
-      });
-      var out=[],mm=0;
-      for(k=0;k<N;k++){out.push(cnt>=2?median(cols[k]):1);mm+=out[k];}
-      mm/=N;return out.map(function(x){return x/mm;});      /* median per position (robust), re-centred on 1 */
-    }
-    var prof={};VARS.concat(['ve']).forEach(function(v){prof[v]=profile(v);});
-    var maxReal={vo2:0,hr:0};
-    rows.forEach(function(r){if(!r.est){if(r.vo2!=null&&r.vo2>maxReal.vo2)maxReal.vo2=r.vo2;if(r.hr!=null&&r.hr>maxReal.hr)maxReal.hr=r.hr;}});
-    /* a stage's level from the measured stages either side (straight line in power; the end
-       stages are extrapolated, so least reliable; VO2/HR never exceed the measured peak) */
-    function interp(v,key){
-      var pts=withReal.map(function(g){return [g.key,stageMean(g,v)];}).filter(function(p){return p[1]!=null;}).sort(function(a,b){return a[0]-b[0];});
-      if(!pts.length)return null;if(pts.length===1)return pts[0][1];
-      var a,b,i;
-      if(key<=pts[0][0]){a=pts[0];b=pts[1];}
-      else if(key>=pts[pts.length-1][0]){a=pts[pts.length-2];b=pts[pts.length-1];}
-      else{for(i=1;i<pts.length;i++){if(key<=pts[i][0]){a=pts[i-1];b=pts[i];break;}}}
-      var val=a[1]+(b[1]-a[1])*(key-a[0])/(b[0]-a[0]);
-      if((v==='vo2'||v==='hr')&&maxReal[v]>0&&val>maxReal[v])val=maxReal[v];
-      return Math.max(val,0);
-    }
-    var out=[],added=0,done=[];
-    groups.forEach(function(g){
-      var stage=stg.indexOf(g)>=0,real=stage?realOf(g):[];
-      /* a stage is only filled when it is clearly thin (a lost stage, or a stage typed as one reading);
-         ordinary variation - 6 readings where most have 7 - is left alone */
-      var need=(stage&&real.length<Math.max(3,Math.round(N*0.6)))?N-real.length:0;
-      if(!stage||need===0){g.items.forEach(function(r){out.push(r);});return;}
-      real.forEach(function(r){out.push(r);});                 /* measured readings stay; any earlier estimates are redrawn */
-      var gen={};
-      VARS.concat(['ve']).forEach(function(v,vi){
-        var m=real.length?stageMean(g,v):null;if(m==null)m=interp(v,g.key);
-        if(m==null||!(m>0)){gen[v]=null;return;}
-        var rnd=mulberry((Math.round(g.key*100)*2654435761+(vi+1)*40503+need)>>>0),prev=0,arr=[],k;
-        for(k=0;k<need;k++){var z=PHI*prev+Math.sqrt(1-PHI*PHI)*gauss(rnd);prev=z;arr.push(m*(prof[v][real.length+k]+cv[v]*z));}
-        var shift=m-mean(arr);                                  /* the estimates average to the stage's own / interpolated level */
-        gen[v]=arr.map(function(x){return Math.max(x+shift,0);});
-      });
-      for(var k=0;k<need;k++){
-        var o={t:null,tgt:g.items[0].tgt,vo2:null,hr:null,rf:null,tv:null,ve:null,rpm:null,est:true};
-        if(gen.vo2)o.vo2=r1(gen.vo2[k]);
-        if(gen.hr)o.hr=Math.round(gen.hr[k]);
-        if(gen.rf)o.rf=r2(gen.rf[k]);
-        if(gen.tv)o.tv=r2(gen.tv[k]);
-        if(gen.rpm)o.rpm=Math.round(gen.rpm[k]);
-        if(o.rf!=null&&o.tv!=null)o.ve=r2(o.rf*o.tv);else if(gen.ve)o.ve=r2(gen.ve[k]);
-        out.push(o);added++;
-      }
-      done.push(g.key);
-    });
-    return {rows:out,added:added,stages:done,N:N};
-  }
-
-  /* ---------- the two graphs ---------- */
-  /* default: only the readings that belong to a stage (so the recovery between stages - the rests and
-     the ramp samples either side - is left out, as with cadence); "include rest periods" draws the
-     whole timeline, dips and all, like the VO2 Master's own graph */
-  function plotRows(rows,P,incRest,stages){
-    if(incRest)return rows.filter(hasData);
-    var keep=[];stages.forEach(function(st){st._items.forEach(function(r){keep.push(r);});});
-    return rows.filter(function(r){return hasData(r)&&keep.indexOf(r)>=0;});
-  }
-  function niceTicks(lo,hi,target){
-    var raw=(hi-lo)/target,mag=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/mag,step=(n<=1?1:n<=2?2:n<=5?5:10)*mag,t=[],v=Math.ceil(lo/step-1e-9)*step;
-    for(;v<=hi+1e-9;v+=step)t.push(Math.round(v*1e6)/1e6);return t;
-  }
-  function pathOf(plot,key,X,Y){
-    var d='',pen=false;
-    plot.forEach(function(r,i){var v=r[key];if(v==null){return;}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)+' ';pen=true;});
-    return d;
-  }
-  function stageTicks(plot,stages,P,X,H,mb,fs){
-    var s='';
-    stages.forEach(function(st){
-      var first=null,i;
-      for(i=0;i<st._items.length;i++){if(plot.indexOf(st._items[i])>=0){first=plot.indexOf(st._items[i]);break;}}
-      if(first==null)return;
-      var x=X(first);
-      s+='<line x1="'+x.toFixed(1)+'" y1="'+(H-mb)+'" x2="'+x.toFixed(1)+'" y2="'+(H-mb+5)+'" stroke="#8a948e"/>';
-      s+='<text x="'+x.toFixed(1)+'" y="'+(H-mb+22)+'" font-size="'+fs+'" fill="#5B6560" text-anchor="middle">'+st.speed+'</text>';
-    });
-    return s;
-  }
-  function toUrl(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
-  function metabolicSvg(plot,stages,P){
-    var N=plot.length,vo=plot.map(function(r){return r.vo2;}).filter(nn);
-    if(N<2||vo.length<2)return '';
-    var hr=plot.map(function(r){return r.hr;}).filter(nn);
-    var W=1000,H=480,ml=70,mr=hr.length?70:24,mt=50,mb=64,pw=W-ml-mr,ph=H-mt-mb;
-    var vLo=Math.max(0,Math.floor((Math.min.apply(null,vo)-3)/5)*5),vHi=Math.ceil((Math.max.apply(null,vo)+3)/5)*5;
-    var hLo=hr.length?Math.floor((Math.min.apply(null,hr)-5)/10)*10:0,hHi=hr.length?Math.ceil((Math.max.apply(null,hr)+5)/10)*10:200;
-    var X=function(i){return ml+i/(N-1)*pw;};
-    var Yv=function(v){return mt+ph-(v-vLo)/(vHi-vLo)*ph;},Yh=function(v){return mt+ph-(v-hLo)/(hHi-hLo)*ph;};
-    var BLUE='#2E86D6',CORAL='#E1655A',s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">';
-    s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
-    niceTicks(vLo,vHi,6).forEach(function(t){var y=Yv(t);
-      s+='<line x1="'+ml+'" y1="'+y.toFixed(1)+'" x2="'+(W-mr)+'" y2="'+y.toFixed(1)+'" stroke="#ECEFEC"/>';
-      s+='<text x="'+(ml-9)+'" y="'+(y+5).toFixed(1)+'" font-size="15" fill="'+BLUE+'" text-anchor="end">'+t+'</text>';});
-    if(hr.length)niceTicks(hLo,hHi,6).forEach(function(t){var y=Yh(t);
-      s+='<text x="'+(W-mr+9)+'" y="'+(y+5).toFixed(1)+'" font-size="15" fill="'+CORAL+'">'+t+'</text>';});
-    s+='<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#8a948e"/>';
-    s+=stageTicks(plot,stages,P,X,H,mb,15);
-    s+='<text x="'+((ml+W-mr)/2)+'" y="'+(H-12)+'" font-size="16" fill="#5B6560" text-anchor="middle">'+(P?'Power (W)':'Speed (km/h)')+' through the test</text>';
-    if(hr.length)s+='<path d="'+pathOf(plot,'hr',X,Yh)+'" fill="none" stroke="'+CORAL+'" stroke-width="2" stroke-linejoin="round"/>';
-    s+='<path d="'+pathOf(plot,'vo2',X,Yv)+'" fill="none" stroke="'+BLUE+'" stroke-width="2.4" stroke-linejoin="round"/>';
-    plot.forEach(function(r,i){if(r.vo2!=null)s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Yv(r.vo2).toFixed(1)+'" r="2.3" fill="'+BLUE+'"/>';});
-    s+='<circle cx="'+(ml+6)+'" cy="24" r="5" fill="'+BLUE+'"/><text x="'+(ml+16)+'" y="29" font-size="16" fill="#5B6560">VO₂ (ml/kg/min)</text>';
-    if(hr.length)s+='<circle cx="'+(ml+210)+'" cy="24" r="5" fill="'+CORAL+'"/><text x="'+(ml+220)+'" y="29" font-size="16" fill="#5B6560">HR (bpm)</text>';
-    return s+'</svg>';
-  }
-  function breathingSvg(plot,stages,P){
-    var N=plot.length;
-    var ve=plot.map(function(r){return r.ve;}).filter(nn),rf=plot.map(function(r){return r.rf;}).filter(nn),tv=plot.map(function(r){return r.tv;}).filter(nn);
-    if(N<2||(ve.length<2&&rf.length<2&&tv.length<2))return '';
-    var W=1000,H=300,ml=70,mr=tv.length?64:24,mt=48,mb=60,pw=W-ml-mr,ph=H-mt-mb;
-    var lMax=Math.ceil(Math.max.apply(null,ve.concat(rf).concat([10]))*1.08/10)*10;
-    var tMax=tv.length?Math.ceil(Math.max.apply(null,tv)*1.15*2)/2:3;
-    var X=function(i){return ml+i/(N-1)*pw;};
-    var Yl=function(v){return mt+ph-v/lMax*ph;},Yt=function(v){return mt+ph-v/tMax*ph;};
-    var GREEN='#2FA36B',BLUE='#2E86D6',YEL='#E8B923',s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">';
-    s+='<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>';
-    niceTicks(0,lMax,5).forEach(function(t){var y=Yl(t);
-      s+='<line x1="'+ml+'" y1="'+y.toFixed(1)+'" x2="'+(W-mr)+'" y2="'+y.toFixed(1)+'" stroke="#ECEFEC"/>';
-      s+='<text x="'+(ml-9)+'" y="'+(y+5).toFixed(1)+'" font-size="15" fill="#5B6560" text-anchor="end">'+t+'</text>';});
-    if(tv.length)niceTicks(0,tMax,5).forEach(function(t){s+='<text x="'+(W-mr+9)+'" y="'+(Yt(t)+5).toFixed(1)+'" font-size="15" fill="#B58F10">'+t+'</text>';});
-    s+='<line x1="'+ml+'" y1="'+(H-mb)+'" x2="'+(W-mr)+'" y2="'+(H-mb)+'" stroke="#8a948e"/>';
-    s+=stageTicks(plot,stages,P,X,H,mb,15);
-    s+='<text x="'+((ml+W-mr)/2)+'" y="'+(H-10)+'" font-size="16" fill="#5B6560" text-anchor="middle">'+(P?'Power (W)':'Speed (km/h)')+' through the test</text>';
-    if(ve.length>1)s+='<path d="'+pathOf(plot,'ve',X,Yl)+'" fill="none" stroke="'+GREEN+'" stroke-width="2.2" stroke-linejoin="round"/>';
-    if(rf.length>1)s+='<path d="'+pathOf(plot,'rf',X,Yl)+'" fill="none" stroke="'+BLUE+'" stroke-width="2.2" stroke-linejoin="round"/>';
-    if(tv.length>1)s+='<path d="'+pathOf(plot,'tv',X,Yt)+'" fill="none" stroke="'+YEL+'" stroke-width="2.4" stroke-linejoin="round"/>';
-    var lx=ml;
-    [[YEL,'Tv: volume per breath (L)',tv.length],[BLUE,'Rf: breaths per minute',rf.length],[GREEN,'Ve: total air per minute (L/min)',ve.length]].forEach(function(it){
-      if(!it[2])return;s+='<circle cx="'+(lx+6)+'" cy="24" r="5" fill="'+it[0]+'"/><text x="'+(lx+16)+'" y="29" font-size="15" fill="#5B6560">'+it[1]+'</text>';lx+=it[1].length*8+46;});
-    return s+'</svg>';
-  }
-
-  /* ---------- apply to the report ---------- */
-  function applyReadings(){
-    var s=getState(),P=isPower(s);
-    if(!s.rows.length)return fail('Add some readings first.');
-    var stages=deriveStages(s.rows,P);
-    if(!stages.length)return fail('Could not find any loaded stages - check the Target column (one value per stage, e.g. 60, 90, 120 W).');
-    var real=s.rows.filter(function(r){return !r.est;});
-    var vo2s=real.map(function(r){return r.vo2;}).filter(nn),hrs=real.map(function(r){return r.hr;}).filter(nn);
-    if(!vo2s.length)return fail('Only estimated readings found - VO₂ max needs at least one measured reading.');
-    if(typeof window.applyVo2!=='function')return fail('The report is not ready yet - try again in a moment.');
-    var plot=plotRows(s.rows,P,!!s.rest,stages),gm=metabolicSvg(plot,stages,P),gv=breathingSvg(plot,stages,P);
-    var cur=(typeof report!=='undefined'&&report.vo2)||{},typeBefore=report.testType;
-    window.applyVo2({
-      modality:P?'bike':'treadmill',
-      athlete:{age:cur.age,sex:cur.sex,height_cm:cur.height,weight_kg:cur.weight,user_piece:cur.userPiece,mask_size:cur.maskSize},   /* keep what was typed */
-      stages:stages.map(function(st){return {step:st.step,speed:st.speed,vo2:st.vo2,hr:st.hr,cadence:st.cadence,samples:st.samples,rpm_all:st.rpm_all,est:st.est};}),
-      vo2max:r1(Math.max.apply(null,vo2s)),max_hr:hrs.length?Math.round(Math.max.apply(null,hrs)):null,
-      top_speed:stages[stages.length-1].speed,duration:cur.duration||'',
-      graphs:{metabolic:gm?toUrl(gm):'',ventilation:gv?toUrl(gv):''}
-    });
-    var est=s.rows.filter(function(r){return r.est;}).length;
-    var swapped=(report.testType!==typeBefore)?(' Report is now "'+((TEST_TYPES[report.testType]||{}).label||report.testType)+'".'):'';
-    toast('VO₂ & breathing readings applied: '+stages.length+' stages, VO₂ max '+r1(Math.max.apply(null,vo2s))+'.'+swapped+' See the VO₂ analysis pages.');
-    status('Applied: '+stages.length+' stages from '+s.rows.length+' readings'+(est?(' ('+est+' estimated)'):'')+'. VO₂ max '+r1(Math.max.apply(null,vo2s))+' (highest measured reading - edit it on the report if you set it by hand).'+(gm?'':' No VO₂ graph - no VO₂ values.')+(gv?'':' No breathing graph - no Rf / Tv / Ve values.')+swapped,'ok');
-    return true;
-  }
-
-  /* ---------- the editor table ---------- */
-  function render(){
-    var s=getState(),wrap=$('rd-table-wrap');if(!wrap)return;
-    var P=isPower(s);
-    if(!s.rows.length){wrap.innerHTML='<div class="rd-empty">No readings yet - paste rows above, or start from the stage table.</div>';}
-    else{
-      var hd=['#','Time (s)','Target ('+(P?'W':'km/h')+')','VO₂','HR','Rf','Tv (L)','Ve','RPM','',''];
-      var h='<table class="rd-table"><thead><tr>'+hd.map(function(t){return '<th>'+t+'</th>';}).join('')+'</tr></thead><tbody>';
-      s.rows.forEach(function(r,i){
-        h+='<tr'+(r.est?' class="est"':'')+'><td class="n">'+(i+1)+'</td>'+
-          KEYS.map(function(k){return '<td contenteditable="true" data-k="'+k+'">'+(r[k]==null?'':r[k])+'</td>';}).join('')+
-          '<td class="tag">'+(r.est?'est.':'')+'</td><td><button type="button" class="rd-x" data-rd-del="'+i+'" title="Remove this row">✕</button></td></tr>';
-      });
-      wrap.innerHTML=h+'</tbody></table>';
-    }
-    var cb=$('rd-rests');if(cb)cb.checked=!!s.rest;
-    var ue=$('rd-useest');if(ue)ue.checked=document.body.getAttribute('data-fc-use-est')==='1';
-  }
-  function syncFromTable(){
-    var s=getState(),trs=document.querySelectorAll('#rd-table-wrap tbody tr'),rows=[];
-    trs.forEach(function(tr){
-      var o={est:tr.classList.contains('est')};
-      tr.querySelectorAll('td[data-k]').forEach(function(td){o[td.getAttribute('data-k')]=num(td.textContent);});
-      rows.push(o);
-    });
-    s.rows=rows;setState(s);
-  }
-  function wire(){
-    var w=$('readings-panel');if(!w||w.getAttribute('data-rd-wired'))return;w.setAttribute('data-rd-wired','1');
-    $('rd-replace').addEventListener('click',function(){
-      var p=parsePaste($('rd-paste').value);if(!p.rows.length){status(p.note||'No readings found.','err');return;}
-      var s=getState();s.rows=p.rows;if(p.mod)s.mod=p.mod;setState(s);$('rd-paste').value='';render();
-      status('Read '+p.rows.length+' rows.'+p.note,'ok');
-      applyReadings();                                   /* straight onto the report; its message replaces the one above */
-    });
-    $('rd-append').addEventListener('click',function(){
-      var p=parsePaste($('rd-paste').value);if(!p.rows.length){status(p.note||'No readings found.','err');return;}
-      var s=getState();if(!s.rows.length){status('Use “Use as the readings” for the first half; this adds the second.','err');return;}
-      s.rows=s.rows.concat(withOffset(p.rows,s.rows));if(p.mod&&!s.mod)s.mod=p.mod;setState(s);$('rd-paste').value='';render();
-      status('Added '+p.rows.length+' rows after the first half ('+s.rows.length+' in total).'+p.note,'ok');
-      applyReadings();
-    });
-    $('rd-fromstages').addEventListener('click',function(){
-      var rows=[];document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3)return;
-        var sp=num(c[1].textContent),v=num(c[2].textContent),h=num(c[3]&&c[3].textContent);
-        if(sp!=null&&v!=null)rows.push({t:null,tgt:sp,vo2:v,hr:h,rf:null,tv:null,ve:null,rpm:null,est:false});});
-      if(!rows.length){status('The stage table is empty - nothing to start from.','err');return;}
-      var s=getState();s.rows=rows;s.mod=(typeof report!=='undefined'&&report.modality==='bike')?'bike':'treadmill';setState(s);render();
-      status('Started from the '+rows.length+' stages in the stage table (one reading each). Add breathing values if you have them, then click “Estimate missing readings”.','ok');
-    });
-    $('rd-lost').addEventListener('click',function(){
-      var s=getState(),P=isPower(s),n=num(window.prompt('Power of the lost stage ('+(P?'W':'km/h')+')?',''));
-      if(n==null||n<=0)return;
-      var key=keyOf(n,P),gs=groupRows(s.rows,P),pos=s.rows.length,cnt=0,i;
-      for(i=0;i<gs.length;i++){if(gs[i].key!=null&&gs[i].key>key){pos=cnt;break;}cnt+=gs[i].items.length;}
-      s.rows.splice(pos,0,{t:null,tgt:n,vo2:null,hr:null,rf:null,tv:null,ve:null,rpm:null,est:false});setState(s);render();
-      status('Added a placeholder for the '+n+(P?' W':' km/h')+' stage. Click “Estimate missing readings” to fill it from the stages either side.','ok');
-    });
-    $('rd-estimate').addEventListener('click',function(){
-      var s=getState(),P=isPower(s);if(!s.rows.length){status('Add readings first.','err');return;}
-      var res=estimate(s.rows,P);
-      if(res.err){status(res.err,'err');return;}
-      if(!res.added){status('Nothing to estimate - every stage already has its readings.','ok');return;}
-      s.rows=res.rows;setState(s);render();
-      var ok=applyReadings();
-      status('Estimated '+res.added+' readings across '+res.stages.length+' stage'+(res.stages.length===1?'':'s')+' (tagged est. here; kept out of VO₂ max, economy and fractional utilisation).'+(ok?' Report updated.':''),ok?'ok':'err');
-    });
-    $('rd-apply').addEventListener('click',applyReadings);
-    $('rd-clear').addEventListener('click',function(){
-      if(!window.confirm('Remove all the readings from this panel? (The report itself is not changed.)'))return;
-      setState({rows:[],mod:null,rest:0});render();status('Cleared.','ok');
-    });
-    $('rd-useest').addEventListener('change',function(){
-      try{if(this.checked)document.body.setAttribute('data-fc-use-est','1');else document.body.removeAttribute('data-fc-use-est');}catch(e){}
-      if(typeof computeEconomy==='function')computeEconomy();      /* redraw both with the new choice */
-      if(typeof computeFractional==='function')computeFractional();
-      status('Estimated stages '+(this.checked?'now count towards':'are left out of')+' economy and fractional utilisation.','ok');
-    });
-    $('rd-rests').addEventListener('change',function(){var s=getState();s.rest=this.checked?1:0;setState(s);status('Rest periods '+(this.checked?'will be':'will not be')+' drawn - click “Apply to report” to redraw the graphs.','ok');});
-    var tw=$('rd-table-wrap');
-    tw.addEventListener('input',function(e){
-      var tr=e.target.closest&&e.target.closest('tr');
-      if(tr&&tr.classList.contains('est')){tr.classList.remove('est');var tg=tr.querySelector('.tag');if(tg)tg.textContent='';}   /* typing over an estimate makes it yours */
-      syncFromTable();
-    });
-    tw.addEventListener('click',function(e){
-      var b=e.target.closest&&e.target.closest('[data-rd-del]');if(!b)return;
-      var s=getState();s.rows.splice(parseInt(b.getAttribute('data-rd-del'),10),1);setState(s);render();
-    });
-  }
-  window.fcReadingsRender=render;
-  function init(){wire();render();}
-  init();
-  document.addEventListener('DOMContentLoaded',init);window.addEventListener('load',init);
-})();
 </script>
 <script>
 /* ===== THRESHOLD SYNC + CONSISTENCY CHECK =====
@@ -4475,8 +3997,6 @@ document.getElementById("stage").addEventListener("click",e=>{
     try{b.notes=JSON.parse(doc.body.getAttribute('data-fc-notes')||'[]')||[];}catch(e){b.notes=[];}
     try{b.cadence=JSON.parse(doc.body.getAttribute('data-fc-cadence')||'[]')||[];}catch(e){b.cadence=[];}
     try{b.cadSamples=JSON.parse(doc.body.getAttribute('data-fc-cad-samples')||'[]')||[];}catch(e){b.cadSamples=[];}
-    b.readings=doc.body.getAttribute('data-fc-readings')||'';
-    b.useEst=doc.body.getAttribute('data-fc-use-est')||'';
     b.cadFrom=doc.body.getAttribute('data-fc-cad-from');
     b.cadTo=doc.body.getAttribute('data-fc-cad-to');
     var isSwim=((TEST_TYPES[b.testType]||{}).modality==='swim');
@@ -4494,7 +4014,7 @@ document.getElementById("stage").addEventListener("click",e=>{
     b.vo2stages=QA('#vo2-body tr').map(function(tr,i){
       var c=QA('td',tr);
       return {step:(numOrNull(T(c[0]))!=null?numOrNull(T(c[0])):i+1),
-              speed:numOrNull(T(c[1])),vo2:numOrNull(T(c[2])),hr:numOrNull(T(c[3])),est:tr.hasAttribute('data-est')};
+              speed:numOrNull(T(c[1])),vo2:numOrNull(T(c[2])),hr:numOrNull(T(c[3]))};
     }).filter(function(s){return s.vo2!=null||s.speed!=null;});
     /* thresholds: the .ig-th tiles (first = aerobic, second = anaerobic) */
     var ths=QA('.ig-th');
@@ -4563,9 +4083,6 @@ document.getElementById("stage").addEventListener("click",e=>{
     try{document.body.setAttribute('data-fc-notes',JSON.stringify(b.notes||[]));}catch(e){}
     try{if(b.cadence&&b.cadence.length)document.body.setAttribute('data-fc-cadence',JSON.stringify(b.cadence));else document.body.removeAttribute('data-fc-cadence');}catch(e){}
     try{if(b.cadSamples&&b.cadSamples.length)document.body.setAttribute('data-fc-cad-samples',JSON.stringify(b.cadSamples));else document.body.removeAttribute('data-fc-cad-samples');}catch(e){}
-    try{if(b.useEst)document.body.setAttribute('data-fc-use-est',b.useEst);else document.body.removeAttribute('data-fc-use-est');}catch(e){}
-    try{if(b.readings)document.body.setAttribute('data-fc-readings',b.readings);else document.body.removeAttribute('data-fc-readings');
-        if(typeof window.fcReadingsRender==='function')window.fcReadingsRender();}catch(e){}
     try{if(b.cadFrom!=null&&b.cadFrom!=='')document.body.setAttribute('data-fc-cad-from',b.cadFrom);else document.body.removeAttribute('data-fc-cad-from');}catch(e){}
     try{if(b.cadTo!=null&&b.cadTo!=='')document.body.setAttribute('data-fc-cad-to',b.cadTo);else document.body.removeAttribute('data-fc-cad-to');}catch(e){}
     if(b.client)report.client=b.client;
