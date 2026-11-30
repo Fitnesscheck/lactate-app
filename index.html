@@ -402,7 +402,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v120</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v121</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -524,7 +524,7 @@
 <details class="chart-builder no-print" id="readings-panel">
   <summary><span class="cb-arrow">&#9656;</span> &#128200; VO&#8322; &amp; breathing readings &mdash; type in, join two halves, estimate missing</summary>
   <div class="cb-inner" style="flex-direction:column;align-items:stretch;gap:10px;">
-    <div style="font-size:12px;color:#8FA096;line-height:1.5;">One row per 30 seconds. Paste straight from Excel &mdash; with the header row (e.g. the whole DataAverage sheet) the columns are found automatically; without one, use this order: Time, Target, VO&#8322;, HR, Rf, Tv, Ve, RPM. For a test split in two, paste the first half with &ldquo;Use as the readings&rdquo;, then the second with &ldquo;Add as next half&rdquo;.</div>
+    <div style="font-size:12px;color:#8FA096;line-height:1.5;">One row per 30 seconds. Paste straight from Excel &mdash; with the header row (e.g. the whole DataAverage sheet) the columns are found automatically; without one, use this order: Time, Target, VO&#8322;, HR, Rf, Tv, Ve, RPM. For a test split in two, paste the first half with &ldquo;Use as the readings&rdquo;, then the second with &ldquo;Add as next half&rdquo;. Each paste goes straight onto the report (open a Combined or VO&#8322; report first &mdash; a lactate-only report is switched to a VO&#8322; one).</div>
     <textarea id="rd-paste" rows="4" placeholder="Paste rows here&hellip;" style="width:100%;box-sizing:border-box;background:#16201B;color:var(--cream);border:1px solid #2A3A33;border-radius:8px;padding:8px 10px;font-size:12px;font-family:inherit;"></textarea>
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn" id="rd-replace">Use as the readings</button>
@@ -3444,8 +3444,10 @@ document.getElementById("stage").addEventListener("click",e=>{
        combined report) - importing shouldn't switch a combined report back to the
        plain VO2 one. Otherwise switch to the matching VO2 report. */
     var curKind=(TEST_TYPES[report.testType]||{}).kind;
-    var vt=(curKind==='vo2'||curKind==='combined') ? report.testType
+    var dmod=d.modality||report.modality;   /* treadmill data on a bike report (or the reverse) opens the matching variant, not km/h under "Power (W)" */
+    var vt=(curKind==='vo2'||curKind==='combined') ? ((curKind==='combined'?'combined_':'vo2_')+(dmod==='bike'?'bike':'treadmill'))
          : ((d.modality==='bike')?'vo2_bike':'vo2_treadmill');
+    if(!TEST_TYPES[vt])vt=report.testType;
     /* selectTestType re-renders from demo data, which would WIPE the lactate data-
        collection table (its entered values plus the permanent baseline + warm-up
        rows). Capture it first and restore it after, so importing the VO2 files never
@@ -3499,6 +3501,9 @@ document.getElementById("stage").addEventListener("click",e=>{
   function mean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:null;}
   function median(a){var b=a.slice().sort(function(x,y){return x-y;});return b.length?b[Math.floor(b.length/2)]:null;}
   function status(msg,cls){var el=$('rd-status');if(el){el.textContent=msg;el.className='cb-status '+(cls||'');}}
+  /* the panel is usually collapsed or scrolled out of sight, so also say it where it can't be missed */
+  function toast(msg){try{if(typeof showToast==='function')showToast(msg);}catch(e){}}
+  function fail(msg){status(msg,'err');toast(msg);return false;}
 
   /* ---------- state (objects in memory, compact arrays on <body>) ---------- */
   function toObj(a){var o={};KEYS.forEach(function(k,i){o[k]=(a[i]==null?null:a[i]);});o.est=!!a[8];return o;}
@@ -3789,15 +3794,15 @@ document.getElementById("stage").addEventListener("click",e=>{
   /* ---------- apply to the report ---------- */
   function applyReadings(){
     var s=getState(),P=isPower(s);
-    if(!s.rows.length){status('Add some readings first.','err');return false;}
+    if(!s.rows.length)return fail('Add some readings first.');
     var stages=deriveStages(s.rows,P);
-    if(!stages.length){status('Could not find any loaded stages - check the Target column (one value per stage, e.g. 60, 90, 120 W).','err');return false;}
+    if(!stages.length)return fail('Could not find any loaded stages - check the Target column (one value per stage, e.g. 60, 90, 120 W).');
     var real=s.rows.filter(function(r){return !r.est;});
     var vo2s=real.map(function(r){return r.vo2;}).filter(nn),hrs=real.map(function(r){return r.hr;}).filter(nn);
-    if(!vo2s.length){status('Only estimated readings found - VO₂ max needs at least one measured reading.','err');return false;}
-    if(typeof window.applyVo2!=='function'){status('The report is not ready yet - try again in a moment.','err');return false;}
+    if(!vo2s.length)return fail('Only estimated readings found - VO₂ max needs at least one measured reading.');
+    if(typeof window.applyVo2!=='function')return fail('The report is not ready yet - try again in a moment.');
     var plot=plotRows(s.rows,P,!!s.rest,stages),gm=metabolicSvg(plot,stages,P),gv=breathingSvg(plot,stages,P);
-    var cur=(typeof report!=='undefined'&&report.vo2)||{};
+    var cur=(typeof report!=='undefined'&&report.vo2)||{},typeBefore=report.testType;
     window.applyVo2({
       modality:P?'bike':'treadmill',
       athlete:{age:cur.age,sex:cur.sex,height_cm:cur.height,weight_kg:cur.weight,user_piece:cur.userPiece,mask_size:cur.maskSize},   /* keep what was typed */
@@ -3807,7 +3812,9 @@ document.getElementById("stage").addEventListener("click",e=>{
       graphs:{metabolic:gm?toUrl(gm):'',ventilation:gv?toUrl(gv):''}
     });
     var est=s.rows.filter(function(r){return r.est;}).length;
-    status('Applied: '+stages.length+' stages from '+s.rows.length+' readings'+(est?(' ('+est+' estimated)'):'')+'. VO₂ max '+r1(Math.max.apply(null,vo2s))+' (highest measured reading - edit it on the report if you set it by hand).'+(gm?'':' No VO₂ graph - no VO₂ values.')+(gv?'':' No breathing graph - no Rf / Tv / Ve values.'),'ok');
+    var swapped=(report.testType!==typeBefore)?(' Report is now "'+((TEST_TYPES[report.testType]||{}).label||report.testType)+'".'):'';
+    toast('VO₂ & breathing readings applied: '+stages.length+' stages, VO₂ max '+r1(Math.max.apply(null,vo2s))+'.'+swapped+' See the VO₂ analysis pages.');
+    status('Applied: '+stages.length+' stages from '+s.rows.length+' readings'+(est?(' ('+est+' estimated)'):'')+'. VO₂ max '+r1(Math.max.apply(null,vo2s))+' (highest measured reading - edit it on the report if you set it by hand).'+(gm?'':' No VO₂ graph - no VO₂ values.')+(gv?'':' No breathing graph - no Rf / Tv / Ve values.')+swapped,'ok');
     return true;
   }
 
@@ -3843,13 +3850,15 @@ document.getElementById("stage").addEventListener("click",e=>{
     $('rd-replace').addEventListener('click',function(){
       var p=parsePaste($('rd-paste').value);if(!p.rows.length){status(p.note||'No readings found.','err');return;}
       var s=getState();s.rows=p.rows;if(p.mod)s.mod=p.mod;setState(s);$('rd-paste').value='';render();
-      status('Read '+p.rows.length+' rows.'+p.note+' Click “Apply to report” to build the graphs and stages.','ok');
+      status('Read '+p.rows.length+' rows.'+p.note,'ok');
+      applyReadings();                                   /* straight onto the report; its message replaces the one above */
     });
     $('rd-append').addEventListener('click',function(){
       var p=parsePaste($('rd-paste').value);if(!p.rows.length){status(p.note||'No readings found.','err');return;}
       var s=getState();if(!s.rows.length){status('Use “Use as the readings” for the first half; this adds the second.','err');return;}
       s.rows=s.rows.concat(withOffset(p.rows,s.rows));if(p.mod&&!s.mod)s.mod=p.mod;setState(s);$('rd-paste').value='';render();
-      status('Added '+p.rows.length+' rows after the first half ('+s.rows.length+' in total).'+p.note+' Click “Apply to report”.','ok');
+      status('Added '+p.rows.length+' rows after the first half ('+s.rows.length+' in total).'+p.note,'ok');
+      applyReadings();
     });
     $('rd-fromstages').addEventListener('click',function(){
       var rows=[];document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3)return;
