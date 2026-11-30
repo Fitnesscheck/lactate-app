@@ -402,7 +402,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v119</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v120</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -539,6 +539,7 @@
       <button class="btn cb-btn2" id="rd-clear">Clear</button>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#9fdcc6;cursor:pointer;"><input type="checkbox" id="rd-rests"> include rest periods in the graphs</label>
     </div>
+    <label style="display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#9fdcc6;cursor:pointer;line-height:1.45;"><input type="checkbox" id="rd-useest" style="margin-top:2px;"> <span>Use estimated stages in economy &amp; fractional utilisation <span style="color:#8FA096;">(off by default - they are otherwise left out; VO&#8322; max always comes from measured readings only)</span></span></label>
   </div>
   <div class="cb-status" id="rd-status">Paste the readings, then &ldquo;Apply to report&rdquo; builds the stage table and both VO&#8322; graphs from them.</div>
 </details>
@@ -1666,11 +1667,16 @@ var RE_BANDS=[  /* running-economy reference bands (ml/kg/km) - edit as needed *
   {to:300,label:"Poor",color:"#F0685C"}
 ];
 var RE_MIN=160;
+/* Estimated stages (from the VO2 & breathing readings panel) are kept out of economy and fractional
+   utilisation unless the doctor ticks "use estimated stages" (body attribute, saved with the report). */
+function fcUseEst(){return document.body.getAttribute('data-fc-use-est')==='1';}
+function fcSkipEstRow(tr){return tr.hasAttribute('data-est')&&!fcUseEst();}
+function fcSkipEstStage(s){return !!s.est&&!fcUseEst();}
 function econStages(){
   var rows=[];
-  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||tr.hasAttribute('data-est'))return;   /* estimated stages never feed economy */
+  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||fcSkipEstRow(tr))return;   /* estimated stages feed economy only if allowed */
     var x=parseFloat(c[1].textContent),vo=parseFloat(c[2].textContent);if(!isNaN(x)&&x>0&&!isNaN(vo))rows.push([x,vo]);});
-  if(!rows.length)rows=((report.vo2&&report.vo2.stages)||[]).filter(function(s){return !s.est;}).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];}).filter(function(p){return !isNaN(p[0])&&p[0]>0&&!isNaN(p[1]);});
+  if(!rows.length)rows=((report.vo2&&report.vo2.stages)||[]).filter(function(s){return !fcSkipEstStage(s);}).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];}).filter(function(p){return !isNaN(p[0])&&p[0]>0&&!isNaN(p[1]);});
   return rows.map(function(p){return [p[0], p[1]*60/p[0]];});   // [workRate, economy]
 }
 function movingAvg2(pts){var o=[];for(var i=1;i<pts.length;i++)o.push([pts[i][0],(pts[i-1][1]+pts[i][1])/2]);return o;}
@@ -1766,8 +1772,8 @@ function econWorkTableHtml(){
   var run=HASPACE(), unit=run?'ml/kg/km':'ml/kg/W', wlab=run?'Speed (km/h)':'Power (W)', rows=[];
   function push(w,vo2){ if(!isNaN(w)&&!isNaN(vo2)&&w>0)rows.push('<tr><td>'+w+'</td><td>'+vo2+'</td><td>'+(Math.round(vo2*60/w*10)/10)+'</td></tr>'); }
   var body=document.querySelectorAll('#vo2-body tr');
-  if(body.length){ body.forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||tr.hasAttribute('data-est'))return;push(parseFloat(c[1].textContent),parseFloat(c[2].textContent));}); }
-  if(!rows.length){ (report.vo2.stages||[]).filter(function(s){return !s.est;}).forEach(function(s){push(parseFloat(s.speed),parseFloat(s.vo2));}); }
+  if(body.length){ body.forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||fcSkipEstRow(tr))return;push(parseFloat(c[1].textContent),parseFloat(c[2].textContent));}); }
+  if(!rows.length){ (report.vo2.stages||[]).filter(function(s){return !fcSkipEstStage(s);}).forEach(function(s){push(parseFloat(s.speed),parseFloat(s.vo2));}); }
   if(!rows.length)return '<div class="fu-note">Import the VO₂ stages to show the calculation.</div>';
   return '<table class="vo2-norms"><thead><tr><th>'+wlab+'</th><th>VO₂ (ml/kg/min)</th><th>Economy ('+unit+')</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
@@ -2118,10 +2124,10 @@ function evalQuad(c,x){return c[0]+c[1]*x+c[2]*x*x;}
 /* stage [speed/power, VO2] pairs - live VO2 table if present, else report.vo2.stages */
 function fuStages(){
   var rows=[];
-  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||tr.hasAttribute('data-est'))return;   /* estimated stages never feed fractional utilisation */
+  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3||fcSkipEstRow(tr))return;   /* estimated stages feed fractional utilisation only if allowed */
     var sp=parseFloat(c[1].textContent),vo=parseFloat(c[2].textContent);if(!isNaN(sp)&&!isNaN(vo))rows.push([sp,vo]);});
   if(rows.length>=3)return rows;
-  return ((report.vo2&&report.vo2.stages)||[]).filter(function(s){return !s.est;}).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];})
+  return ((report.vo2&&report.vo2.stages)||[]).filter(function(s){return !fcSkipEstStage(s);}).map(function(s){return [parseFloat(s.speed),parseFloat(s.vo2)];})
     .filter(function(p){return !isNaN(p[0])&&!isNaN(p[1]);});
 }
 function fuCompute(){
@@ -3821,6 +3827,7 @@ document.getElementById("stage").addEventListener("click",e=>{
       wrap.innerHTML=h+'</tbody></table>';
     }
     var cb=$('rd-rests');if(cb)cb.checked=!!s.rest;
+    var ue=$('rd-useest');if(ue)ue.checked=document.body.getAttribute('data-fc-use-est')==='1';
   }
   function syncFromTable(){
     var s=getState(),trs=document.querySelectorAll('#rd-table-wrap tbody tr'),rows=[];
@@ -3873,6 +3880,12 @@ document.getElementById("stage").addEventListener("click",e=>{
     $('rd-clear').addEventListener('click',function(){
       if(!window.confirm('Remove all the readings from this panel? (The report itself is not changed.)'))return;
       setState({rows:[],mod:null,rest:0});render();status('Cleared.','ok');
+    });
+    $('rd-useest').addEventListener('change',function(){
+      try{if(this.checked)document.body.setAttribute('data-fc-use-est','1');else document.body.removeAttribute('data-fc-use-est');}catch(e){}
+      if(typeof computeEconomy==='function')computeEconomy();      /* redraw both with the new choice */
+      if(typeof computeFractional==='function')computeFractional();
+      status('Estimated stages '+(this.checked?'now count towards':'are left out of')+' economy and fractional utilisation.','ok');
     });
     $('rd-rests').addEventListener('change',function(){var s=getState();s.rest=this.checked?1:0;setState(s);status('Rest periods '+(this.checked?'will be':'will not be')+' drawn - click “Apply to report” to redraw the graphs.','ok');});
     var tw=$('rd-table-wrap');
@@ -4454,6 +4467,7 @@ document.getElementById("stage").addEventListener("click",e=>{
     try{b.cadence=JSON.parse(doc.body.getAttribute('data-fc-cadence')||'[]')||[];}catch(e){b.cadence=[];}
     try{b.cadSamples=JSON.parse(doc.body.getAttribute('data-fc-cad-samples')||'[]')||[];}catch(e){b.cadSamples=[];}
     b.readings=doc.body.getAttribute('data-fc-readings')||'';
+    b.useEst=doc.body.getAttribute('data-fc-use-est')||'';
     b.cadFrom=doc.body.getAttribute('data-fc-cad-from');
     b.cadTo=doc.body.getAttribute('data-fc-cad-to');
     var isSwim=((TEST_TYPES[b.testType]||{}).modality==='swim');
@@ -4540,6 +4554,7 @@ document.getElementById("stage").addEventListener("click",e=>{
     try{document.body.setAttribute('data-fc-notes',JSON.stringify(b.notes||[]));}catch(e){}
     try{if(b.cadence&&b.cadence.length)document.body.setAttribute('data-fc-cadence',JSON.stringify(b.cadence));else document.body.removeAttribute('data-fc-cadence');}catch(e){}
     try{if(b.cadSamples&&b.cadSamples.length)document.body.setAttribute('data-fc-cad-samples',JSON.stringify(b.cadSamples));else document.body.removeAttribute('data-fc-cad-samples');}catch(e){}
+    try{if(b.useEst)document.body.setAttribute('data-fc-use-est',b.useEst);else document.body.removeAttribute('data-fc-use-est');}catch(e){}
     try{if(b.readings)document.body.setAttribute('data-fc-readings',b.readings);else document.body.removeAttribute('data-fc-readings');
         if(typeof window.fcReadingsRender==='function')window.fcReadingsRender();}catch(e){}
     try{if(b.cadFrom!=null&&b.cadFrom!=='')document.body.setAttribute('data-fc-cad-from',b.cadFrom);else document.body.removeAttribute('data-fc-cad-from');}catch(e){}
