@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v122</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v123</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -1760,7 +1760,7 @@ function economy(){
   /* Plain-language intro (before the graph): what economy is, what affects it, how we
      measure it here, and that lower = better. */
   var intro=run
-    ? "Running economy is how much oxygen you use to hold a given pace, in effect, how efficiently you run. It is shaped by your running form and technique, muscle and tendon stiffness, strength, neuromuscular coordination and footwear. Using your VO2 reading at each stage of the test, we can assess how economical you are across a range of paces. The lower the value, the better: a lower reading means you burn less oxygen to run at the same pace."
+    ? "Running economy is <b>how much oxygen you use to hold a given pace</b>, in effect, how <b>efficiently</b> you run. It is shaped by your running form and technique, muscle and tendon stiffness, strength, neuromuscular coordination and footwear. Using your VO2 reading at each stage of the test, we can assess how economical you are across a range of paces. The lower the value, the better: a lower reading means you burn less oxygen to run at the same pace."
     : "Cycling economy is <b>how much oxygen you use to produce a given power output</b>, in effect, how <b>efficiently</b> you ride. It is shaped by your pedalling technique, muscular efficiency, strength and position on the bike. Using your VO2 reading at each stage of the test, we can assess how economical you are across a range of power outputs. <b>The lower the value, the better</b>: a lower reading means you burn less oxygen for the same power. There is no universally accepted grading system for cycling economy, however some elite cyclists have been observed to have readings as low as 8 ml/kg/W.";
   /* After the graph: editable observations (no auto "averages about X" line). */
   var lowPower=run
