@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v131</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v132</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -4097,7 +4097,14 @@ document.getElementById("stage").addEventListener("click",e=>{
     b.images=QA('.imgslot').map(function(sl){var img=Q('.shot',sl);var src=img?img.getAttribute('src'):'';return (sl.id&&src)?{id:sl.id,src:src}:null;}).filter(Boolean);
     /* hand-written prose, scoped by section so combined reports' duplicate ids
        (analysis + vo2Analysis both use #an-list) never cross over */
-    function prose(sec,inner){var el=Q('[data-section="'+sec+'"] '+inner);return (el&&el.innerHTML.trim())?el.innerHTML:null;}
+    /* Lists (analysis / recommendations / definitions) are carried only if the doctor typed in
+       them. A report saved with edit-tracking (fc-v109+) whose list is untouched takes the
+       current default wording instead, so text updates reach upgraded reports. Older
+       snapshots have no marks, so their lists are always carried (keeps their text). */
+    var _tracked=doc.body&&doc.body.getAttribute&&doc.body.getAttribute('data-fc-edit-tracking')==='1';
+    function prose(sec,inner){var el=Q('[data-section="'+sec+'"] '+inner);if(!(el&&el.innerHTML.trim()))return null;
+      if(_tracked&&!el.querySelector('[data-fc-edited="1"]'))return null;
+      return el.innerHTML;}
     b.analysisHTML=prose('analysis','#an-list');
     b.recsHTML=prose('recommendations','#rec-list');
     b.defsHTML=prose('appendix','#def-list')||prose('combinedAppendix','#def-list')||prose('vo2Appendix','#def-list');
