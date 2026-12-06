@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v127</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v128</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -807,9 +807,27 @@ function intVal(v){ if(v==null||v==='')return '';
 /* Display helper: cycling shows whole watts; running keeps the value as entered. */
 function powFmt(v){ return (!HASPACE()&&v!=null&&v!==''&&!isNaN(+v)) ? Math.round(+v) : v; }
 
+/* Swim only: add "What Is Threshold?" and "Critical Swim Speed vs Threshold" between the threshold sections and RPE,
+   and make the RPE paragraph refer to the anaerobic threshold only. Placeholder wording - edit in the report. */
+function swimAnalysis(list){
+  if(!SWIM())return list;
+  var out=[];
+  list.forEach(function(b){
+    if(/Rating of Perceived Exertion/.test(b.h)){
+      out.push({h:"What Is Threshold?",
+        p:"<b>Threshold</b> is the highest swimming intensity at which your body can still clear lactate as fast as it produces it. Below it you can hold a steady effort for a long time. Above it, lactate builds up quickly and the effort cannot be sustained for long."});
+      out.push({h:"Critical Swim Speed vs Threshold",
+        p:"<b>Critical swim speed (CSS)</b> is a pace estimated from your times over two different distances, for example a 400 m and a 200 m swim. It is a convenient field estimate of the pace you can hold for around 30 minutes.",
+        p2:"Your <b>lactate threshold</b> is measured directly from your blood lactate at each stage of the test, so it reflects what your body is actually doing rather than how you paced a time trial. The two often land close together, but they are not the same thing, and the lactate-based threshold is the more precise guide for setting training paces."});
+      out.push({h:b.h,
+        p:"For RPE, we asked you to rate how hard each stage felt out of 10. It is subjective and varies day to day. It can be useful to see how well your sense of effort matches the intensity that your body is experiencing. At your anaerobic threshold you rated the effort around <span data-rpe='ant'>[ ]</span>/10, while the physiological effort at this point usually corresponds to a 7-9/10."});
+    } else out.push(b);
+  });
+  return out;
+}
 function buildDefaults(){ return {
   oneline:"Train easy below "+intVal(report.aet.speed)+", hold threshold work at "+intVal(report.ant.speed)+". Everything else builds off those two numbers.",
-  analysis: HASPACE() ? [
+  analysis: swimAnalysis(HASPACE() ? [
     {h:"Aerobic Threshold, Your Easy Ceiling",
      p:"Your aerobic threshold sits at "+intVal(report.aet.speed)+" at a heart rate of "+report.aet.hr+" bpm. That is the ceiling of easy "+MOD().verb+". Below it you can train for a long time; above it, easy sessions stop being easy and start quietly accumulating fatigue. Many years of consistent training reflects your strong aerobic base."},
     {h:"Anaerobic Threshold, Your Lactate Ceiling",
@@ -823,7 +841,7 @@ function buildDefaults(){ return {
      p:"Your anaerobic threshold is "+powFmt(report.ant.speed)+" "+UNIT()+" at "+report.ant.hr+" bpm. Use it to target your intervals and hardest sustainable training sessions. It is the level you can hold at a steady state before lactate builds up faster than your body can clear it."},
     {h:"Your Rating of Perceived Exertion (RPE)",
      p:"For RPE, we asked you to rate how hard each stage felt out of 10. It is subjective and varies day to day. It can be useful to see how well your sense of effort matches the intensity that your body is experiencing. At your aerobic threshold you rated the effort around <span data-rpe='aet'>[ ]</span>/10, while the physiological effort at this point usually corresponds to a 4–6/10. At your anaerobic threshold you rated the effort around <span data-rpe='ant'>[ ]</span>/10, while the physiological effort at this point usually corresponds to a 7-9/10."}
-  ],
+  ]),
   recs:[
     "Cap easy "+MOD().plural+" at "+intVal(report.aet.speed)+" or "+(HASPACE()?"slower":"lower")+". If your easy days have been "+(HASPACE()?"faster":"harder")+" than this, that is the first thing to fix.",
     "Anchor threshold sessions at "+intVal(report.ant.speed)+" rather than going by feel. For example, 4 \u00D7 6 min at"+intVal(report.ant.speed)+" with 90 seconds easy between.",
@@ -1022,20 +1040,7 @@ function selectGym(key){
   var wrap=document.getElementById("coach-wrap");
   if(wrap)wrap.innerHTML=coachBlock();
 }
-/* Swim only: replaces the aerobic-base-vs-threshold block with "what is threshold" + critical swim speed vs threshold.
-   Placeholder wording - edit freely in the report; the default will be replaced with the final text. */
-function swimThresholdBlock(){
-  var ps='class="edit" contenteditable="true" style="font-size:13.5px;line-height:1.65;color:#2c332f;margin:0 0 12px;"';
-  return '<div class="subsec edu-block">'+
-    '<h3 class="subtitle edit" contenteditable="true">What Is Threshold?</h3>'+
-    '<p '+ps+'><b>Threshold</b> is the highest swimming intensity at which your body can still clear lactate as fast as it produces it. Below it you can hold a steady effort for a long time. Above it, lactate builds up quickly and the effort cannot be sustained for long.</p>'+
-    '<h3 class="subtitle edit" contenteditable="true">Critical Swim Speed vs Threshold</h3>'+
-    '<p '+ps+'><b>Critical swim speed (CSS)</b> is a pace estimated from your times over two different distances, for example a 400 m and a 200 m swim. It is a convenient field estimate of the pace you can hold for around 30 minutes.</p>'+
-    '<p '+ps+'>Your <b>lactate threshold</b> is measured directly from your blood lactate at each stage of the test, so it reflects what your body is actually doing rather than how you paced a time trial. The two often land close together, but they are not the same thing, and the lactate-based threshold is the more precise guide for setting training paces.</p>'+
-    '</div>';
-}
 function eduBlock(){
-  if(SWIM())return swimThresholdBlock();
   return '<div class="subsec edu-block">'+
     '<p class="edit" contenteditable="true" style="font-size:13.5px;line-height:1.65;color:#2c332f;margin:0 0 12px;"><b>Aerobic Base Development</b> involves structural changes which accumulate over <b>months and years</b>. This involves increasing the number of mitochondria, improving the capillary network density and improving the force generated by your heart. Building these structures takes much longer than improving how existing structures work.</p>'+
     '<p class="edit" contenteditable="true" style="font-size:13.5px;line-height:1.65;color:#2c332f;margin:0 0 8px;"><b>Threshold</b> work improves how these already existing systems work, essentially making the production line more efficient. You can <b>quickly</b> see adaptations including:</p>'+
