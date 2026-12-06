@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v129</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v130</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -858,7 +858,7 @@ function buildDefaults(){ return {
         : (DEMO[report.modality]||DEMO.treadmill).raw.map(function(r){return r.slice();}),
   defs:[
     {t:"Lactate",
-     d:"A natural substance your body produces when turning food into energy. As you exercise harder, the amount of lactate in your blood increases. By measuring it, we can understand how your body responds to different exercise intensities and work out training your true training zones."},
+     d:"A natural substance your body produces when turning food into energy. As you exercise harder, the amount of lactate in your blood increases. By measuring it, we can understand how your body responds to different exercise intensities and work out your true training zones."},
     {t:"Lactate Threshold",
      d:"The same as the Anaerobic Threshold (see below)."},
     {t:"Aerobic Threshold (AeT)",
@@ -866,7 +866,7 @@ function buildDefaults(){ return {
     {t:"Anaerobic Threshold (AnT)",
      d:"The hardest you can maintain for a long period without quickly tiring. Go any harder and lactate builds up rapidly. Most people can maintain this pace for around 45\u201360 minutes, while well trained athletes may hold it for longer."},
     {t:"LTHR (Lactate Threshold Heart Rate)",
-     d:"The heart rate at your anaerobic threshold. You can see how to update most watches here. <a href=\"https://fitnesscheck.co.uk/blog/lactate-threshold-garmin-heart-rate-zones\" target=\"_blank\" rel=\"noopener\">Learn more here</a>."},
+     d:"The heart rate at your anaerobic threshold. You can see how to update most watches. <a href=\"https://fitnesscheck.co.uk/blog/lactate-threshold-garmin-heart-rate-zones\" target=\"_blank\" rel=\"noopener\">Learn more here</a>."},
     {t:"VO\u2082 Max",
      d:"The maximum amount of oxygen your body can use. Think of it as the size of your engine. Your thresholds determine how much of that engine you can use and how well you can use it!"}
   ]
@@ -1547,11 +1547,7 @@ function vo2Appendix(){
     '<tr><td class="goal">Height</td><td contenteditable="true">'+(v.height==null?'-':v.height+' cm')+'</td><td class="goal">Weight</td><td contenteditable="true">'+(v.weight==null?'-':v.weight+' kg')+'</td></tr>'+
     '<tr><td class="goal">Analyser user piece</td><td contenteditable="true">'+(v.userPiece||'-')+'</td><td class="goal">Mask size</td><td contenteditable="true">'+(v.maskSize||'-')+'</td></tr>'+
     '</tbody></table>';
-  var defs=[
-    {t:"VO₂ Max",d:"The maximum rate at which your body can take in, transport and use oxygen during intense exercise, expressed in millilitres of oxygen per kilogram of body weight per minute (ml/kg/min). It sets the upper limit for endurance performance."},
-    {t:"Fitness Rating",d:"Your VO₂ max compared against population reference values for your age and sex. Ratings run from Very Poor through to Superior. They give useful context, though your own change over time is the most meaningful measure."},
-    {t:"Maximal Heart Rate",d:"The highest heart rate recorded during the test. A true maximal effort is confirmed when VO₂ plateaus or rises only slightly despite increasing speed."}
-  ];
+  var defs=DEFAULTS.defs;   /* same appendix definitions as the lactate reports */
   var defHtml=defs.map(defItem).join("");
   return '<div class="sheet">'+rh()+eyb('vo2Appendix','Appendix')+'<h2 class="title">Raw data & definitions</h2>'+
     '<h3 class="subtitle" style="font-family:\'Playfair Display\',Georgia,serif;font-weight:500;font-size:18px;color:var(--ink);margin:0 0 8px;">Test & athlete details</h3>'+info+
