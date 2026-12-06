@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v128</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v129</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -858,19 +858,17 @@ function buildDefaults(){ return {
         : (DEMO[report.modality]||DEMO.treadmill).raw.map(function(r){return r.slice();}),
   defs:[
     {t:"Lactate",
-     d:"A naturally occurring compound produced during energy metabolism. As exercise intensity increases, lactate accumulates in the blood at predictable rates, providing valuable insight into how the body is responding to training. By measuring blood lactate directly, we can accurately identify key physiological thresholds and prescribe training zones tailored to your fitness and performance goals."},
+     d:"A natural substance your body produces when turning food into energy. As you exercise harder, the amount of lactate in your blood increases. By measuring it, we can understand how your body responds to different exercise intensities and work out training your true training zones."},
     {t:"Lactate Threshold",
-     d:"Often interchangeably used with Anaerobic Threshold (see below)."},
+     d:"The same as the Anaerobic Threshold (see below)."},
     {t:"Aerobic Threshold (AeT)",
-     d:"The first sustained rise in blood lactate above resting levels. The ceiling of genuinely easy aerobic work."},
+     d:"The upper limit of easy exercise. Go any harder and lactate starts to build up in your blood."},
     {t:"Anaerobic Threshold (AnT)",
-     d:"The highest exercise intensity that can be sustained for a prolonged period before lactate begins to accumulate in the blood faster than the body can effectively clear it. It represents the transition from predominantly sustainable aerobic exercise to intensities that lead to progressively increasing fatigue. This pace can usually be held for around 45-60 minutes. In trained athletes, this can be longer."},
-    {t:"Mitochondria",
-     d:"The structures inside your muscle cells where aerobic energy is produced. Endurance training increases their number and efficiency, which is a primary driver of a higher aerobic threshold."},
+     d:"The hardest you can maintain for a long period without quickly tiring. Go any harder and lactate builds up rapidly. Most people can maintain this pace for around 45\u201360 minutes, while well trained athletes may hold it for longer."},
     {t:"LTHR (Lactate Threshold Heart Rate)",
-     d:"The heart rate at your anaerobic threshold. Used by Garmin watches for setting heart rate based training zones. For this test "+report.ant.hr+" bpm. You can update most Garmin watches for more accuracy. <a href=\"https://fitnesscheck.co.uk/blog/lactate-threshold-garmin-heart-rate-zones\" target=\"_blank\" rel=\"noopener\">Learn more here</a>."},
+     d:"The heart rate at your anaerobic threshold. You can see how to update most watches here. <a href=\"https://fitnesscheck.co.uk/blog/lactate-threshold-garmin-heart-rate-zones\" target=\"_blank\" rel=\"noopener\">Learn more here</a>."},
     {t:"VO\u2082 Max",
-     d:"The maximum rate at which your body can take in, transport and use oxygen during intense exercise. It sets the upper limit for endurance performance, while your thresholds determine how much of that capacity you can sustain over time."}
+     d:"The maximum amount of oxygen your body can use. Think of it as the size of your engine. Your thresholds determine how much of that engine you can use and how well you can use it!"}
   ]
 }; }
 var DEFAULTS = buildDefaults();
