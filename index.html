@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v132</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v133</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -3985,6 +3985,48 @@ document.getElementById("stage").addEventListener("click",e=>{
     el.setAttribute('data-fc-edited','1');}
   document.addEventListener('input',mark,true);
   document.addEventListener('paste',mark,true);
+})();
+</script>
+<script>
+/* ===== FIT COMBINED-REPORT ECONOMY + FRACTIONAL PAGES ON ONE PRINTED PAGE =====
+   In combined reports these two pages can run a little past one A4 page, pushing the last block
+   (the "How to improve" text / the athlete-profile donuts) onto an extra page. Just before
+   printing, measure each page's content and, if it would overflow, scale its contents down so it
+   fits; undone straight after. Screen layout is untouched. */
+(function(){
+  var PAGE_MM=277-6-9;   /* A4 minus the 20mm top margin and 6mm sheet padding, minus a 9mm safety gap */
+  function px(mm){return mm/25.4*96;}
+  function targets(){
+    if(!(window.TEST_TYPES&&report&&TEST_TYPES[report.testType]&&TEST_TYPES[report.testType].kind==='combined'))return [];
+    return [].slice.call(document.querySelectorAll('#stage .sheet')).filter(function(sh){
+      var e=sh.querySelector('.eyebrow');var t=e?e.textContent:'';
+      return /ECONOMY|FRACTIONAL/i.test(t);});
+  }
+  function kids(sh){return [].slice.call(sh.children).filter(function(c){
+    return !c.classList.contains('no-print')&&getComputedStyle(c).display!=='none'&&c.getBoundingClientRect().height>0;});}
+  window.fcFitPrintPages=function(on){
+    targets().forEach(function(sh){
+      kids(sh).concat([].slice.call(sh.children)).forEach(function(c){c.style.zoom='';});
+      if(!on)return;
+      /* measure as the PRINT layout will be: editor-only controls and the screen header are hidden there */
+      var hid=[].slice.call(sh.querySelectorAll('.no-print,.rh')).filter(function(e){return getComputedStyle(e).display!=='none';});
+      hid.forEach(function(e){e.setAttribute('data-fc-h',e.style.display||'');e.style.display='none';});
+      function measure(){var k=kids(sh);return k.length?k[k.length-1].getBoundingClientRect().bottom-k[0].getBoundingClientRect().top:0;}
+      var avail=px(PAGE_MM),z=1,ks=kids(sh);
+      if(ks.length&&measure()>avail){
+        /* zoom reflows the text, so refine the factor over a few passes (fit snugly, never over) */
+        for(var it=0;it<4;it++){
+          var H=measure();if(it&&H<=avail&&H>avail*0.95)break;
+          z=Math.max(0.6,Math.min(1,z*(avail/H)));
+          ks.forEach(function(c){c.style.zoom=z.toFixed(3);});
+        }
+        if(measure()>avail&&z>0.6){ks.forEach(function(c){c.style.zoom=Math.max(0.6,z*0.97).toFixed(3);});}
+      }
+      hid.forEach(function(e){e.style.display=e.getAttribute('data-fc-h');e.removeAttribute('data-fc-h');});
+    });
+  };
+  window.addEventListener('beforeprint',function(){try{window.fcFitPrintPages(true);}catch(e){}});
+  window.addEventListener('afterprint',function(){try{window.fcFitPrintPages(false);}catch(e){}});
 })();
 </script>
 <script>
