@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v134</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v135</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -3799,7 +3799,10 @@ document.getElementById("stage").addEventListener("click",e=>{
       bar.innerHTML='<span>Resume &ldquo;'+(ix[top].title||'last report')+'&rdquo;?</span>';
       var yes=document.createElement('button');yes.className='btn';yes.style.padding='6px 14px';yes.textContent='Resume';
       var no=document.createElement('button');no.className='btn cb-btn2';no.style.padding='6px 12px';no.textContent='Start new';
-      bar.appendChild(yes);bar.appendChild(no);document.body.appendChild(bar);
+      var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Dismiss');x.title='Dismiss';x.textContent='\u2715';
+      x.style.cssText='background:none;border:none;color:#8FA096;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;margin-left:2px;';
+      bar.appendChild(yes);bar.appendChild(no);bar.appendChild(x);document.body.appendChild(bar);
+      x.addEventListener('click',function(){bar.remove();setNote('New report. It autosaves as you edit.');});
       yes.addEventListener('click',function(){openDraft(top);});
       no.addEventListener('click',function(){bar.remove();setNote('New report. It autosaves as you edit.');});
     }else{setNote('New report. It autosaves as you edit.');}
