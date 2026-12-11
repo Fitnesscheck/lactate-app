@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v139</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v140</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -1514,6 +1514,7 @@ function vo2Analysis(){
        report - no generated chart. The import drops the cropped metabolic graph straight
        into this slot; if none was imported it shows "Click to upload graph". */
     '<div class="curve-slot curve-slot-big">'+slot("slot-vo2-metabolic", g.metabolic)+'</div>'+
+    '<div class="no-print" style="margin:-8px 0 10px;"><button type="button" class="add" data-gen-vo2 style="margin:0;" title="Redraw both VO\u2082 Master graphs (metabolic + ventilation) from the DataAverage file already imported">Generate both graphs from the DataAverage data</button></div>'+
     '<p class="edit" contenteditable="true" style="font-size:13px;line-height:1.6;color:#4b554f;margin:2px 0 12px;">Throughout the test your VO₂ rose consistently in step with your heart rate, as expected. Your cardiovascular system kept delivering more oxygen as the effort increased.</p>'+
     '<div id="an-list">'+depth+'</div>'+
     '<button class="add no-print" data-add="an">+ Add section</button>'+
@@ -1749,6 +1750,98 @@ function econWorkTableHtml(){
   if(!rows.length)return '<div class="fu-note">Import the VO₂ stages to show the calculation.</div>';
   return '<table class="vo2-norms"><thead><tr><th>'+wlab+'</th><th>VO₂ (ml/kg/min)</th><th>Economy ('+unit+')</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
 }
+/* ===== REDRAW THE TWO VO2 MASTER GRAPHS FROM THE DATAAVERAGE FILE =====
+   The import keeps the file's whole 30-second series (report.vo2.series, and a copy on <body> so it
+   saves with the report). "Generate from data" redraws the metabolic and ventilation graphs from it in
+   the VO2 Master style - for when a graph was removed by mistake or no PDF was added. These are 30 s
+   averages, so the lines are smoother than the breath-by-breath graphs in the VO2 Master PDF. */
+function fcVo2Series(){
+  try{ if(report.vo2&&report.vo2.series&&report.vo2.series.length)return report.vo2.series; }catch(e){}
+  try{ var a=JSON.parse(document.body.getAttribute('data-fc-vo2-series')||'null'); if(Array.isArray(a)&&a.length)return a; }catch(e){}
+  return null;
+}
+function fcStoreVo2Series(series){
+  try{ if(series&&series.length)document.body.setAttribute('data-fc-vo2-series',JSON.stringify(series)); else document.body.removeAttribute('data-fc-vo2-series'); }catch(e){}
+}
+function fcVo2GraphSvgs(series){
+  var BLUE='#008CFF',RED='#FF0000',GRN='#2E8C57',CYAN='#00CFD1',ORG='#E69900',GREY='#9a9a9a';
+  var pts=series.filter(function(p){return p&&p.t!=null;}).sort(function(a,b){return a.t-b.t;});
+  if(pts.length<3)return null;
+  var tMax=pts[pts.length-1].t+30;
+  function nice(v,step){return Math.max(step,Math.ceil((v+1e-9)/step)*step);}
+  function col(k){return pts.filter(function(p){return p[k]!=null;}).map(function(p){return [p.t,p[k]];});}
+  var tg=col('target'), isW=false;
+  var tgHi=tg.length?nice(Math.max.apply(null,tg.map(function(p){return p[1];}))*1.02+0.5, (tg.reduce(function(m,p){return Math.max(m,p[1]);},0)>60)?50:5):0;
+  function fmt(t){var m=Math.floor(t/60),s=Math.round(t%60);return m+':'+(s<10?'0':'')+s;}
+  function chart(W,H,ml,mr,lines,axes,labelTop){
+    var mt=26,mb=34,pw=W-ml-mr,ph=H-mt-mb;
+    var X=function(t){return ml+t/tMax*pw;};
+    var o='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif"><rect width="'+W+'" height="'+H+'" fill="#fff"/>';
+    o+='<rect x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'" fill="#fafafa" stroke="#999" stroke-width="0.8"/>';
+    /* target staircase */
+    if(tg.length&&tgHi){
+      var Yt=function(v){return mt+ph-v/tgHi*ph;},d='',prevY=mt+ph;
+      for(var i=0;i<tg.length;i++){var x0=X(tg[i][0]),x1=X(i+1<tg.length?tg[i+1][0]:tMax),y=Yt(Math.max(0,tg[i][1]));
+        d+=(i?'L':'M')+x0.toFixed(1)+' '+prevY.toFixed(1)+'L'+x0.toFixed(1)+' '+y.toFixed(1)+'L'+x1.toFixed(1)+' '+y.toFixed(1);prevY=y;}
+      d+='L'+X(tMax).toFixed(1)+' '+(mt+ph)+'L'+ml+' '+(mt+ph)+'Z';
+      o+='<path d="'+d+'" fill="#e4e4e4" stroke="'+GREY+'" stroke-width="0.6"/>';
+    }
+    /* x ticks */
+    for(var t=0;t<=tMax;t+=60){var major=(t%300===0);
+      o+='<line x1="'+X(t).toFixed(1)+'" y1="'+(mt+ph)+'" x2="'+X(t).toFixed(1)+'" y2="'+(mt+ph+(major?5:3))+'" stroke="#000" stroke-width="0.6"/>';
+      if(major)o+='<text x="'+X(t).toFixed(1)+'" y="'+(mt+ph+17)+'" font-size="11" text-anchor="middle" fill="#000">'+fmt(t)+'</text>';}
+    /* axes */
+    axes.forEach(function(a){
+      var Y=function(v){return mt+ph-(v-a.lo)/(a.hi-a.lo)*ph;};
+      for(var v=a.lo;v<=a.hi+1e-9;v+=a.step){var y=Y(v);
+        var x=(a.side==='L')?ml-a.off:ml+pw+a.off;
+        o+='<line x1="'+(a.side==='L'?ml-3:ml+pw)+'" y1="'+y.toFixed(1)+'" x2="'+(a.side==='L'?ml:ml+pw+3)+'" y2="'+y.toFixed(1)+'" stroke="#000" stroke-width="0.6"/>';
+        o+='<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" font-size="11" text-anchor="'+(a.side==='L'?'end':'start')+'" fill="'+a.col+'">'+(Math.round(v*100)/100)+'</text>';}
+    });
+    /* series */
+    lines.forEach(function(l){
+      var a=l.axis,Y=function(v){return mt+ph-(v-a.lo)/(a.hi-a.lo)*ph;};
+      var d=l.data.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1);}).join('');
+      if(d)o+='<path d="'+d+'" fill="none" stroke="'+l.col+'" stroke-width="1.4" stroke-linejoin="round"/>';
+    });
+    /* legend */
+    var items=[['Target['+(isW?'W':'km/h')+']','#e4e4e4',GREY]].concat(lines.map(function(l){return [l.name,l.col,l.col];}));
+    var lx=ml+pw-8;
+    items.slice().reverse().forEach(function(it){var w=it[0].length*6.1+26;lx-=w;
+      o+='<rect x="'+lx.toFixed(1)+'" y="'+(mt+6)+'" width="14" height="6" fill="'+it[1]+'" stroke="'+it[2]+'" stroke-width="0.5"/><text x="'+(lx+18).toFixed(1)+'" y="'+(mt+12)+'" font-size="10.5" fill="#222">'+it[0]+'</text>';});
+    o+='<text x="'+(ml+6)+'" y="'+(mt-9)+'" font-size="12" fill="#1f77c4">'+labelTop+'</text></svg>';
+    return o;
+  }
+  var tgUnit=series.some(function(p){return p.target>60;});isW=tgUnit;
+  var hr=col('hr'),vo2=col('vo2'),ve=col('ve'),rf=col('rf'),tv=col('tv');
+  var hrAx={side:'L',off:6,lo:40,hi:Math.max(120,nice(Math.max.apply(null,hr.map(function(p){return p[1];}).concat([100])),40)),step:40,col:RED};
+  var voAx={side:'R',off:8,lo:0,hi:nice(Math.max.apply(null,vo2.map(function(p){return p[1];}))*1.05,10),step:10,col:BLUE};
+  var tgAx={side:'R',off:-30,lo:0,hi:tgHi||1,step:(tgHi>60?50:5),col:'#bdbdbd'};
+  var met=chart(840,400,60,70,[{name:'VO2[mL/kg/min]',col:BLUE,data:vo2,axis:voAx},{name:'HR[bpm]',col:RED,data:hr,axis:hrAx}],[hrAx,voAx].concat(tgHi?[tgAx]:[]),'Metabolic');
+  var out={metabolic:met,ventilation:null};
+  if(ve.length||rf.length||tv.length){
+    var rfMax=Math.max.apply(null,rf.map(function(p){return p[1];}).concat([20])),rfMin=Math.min.apply(null,rf.map(function(p){return p[1];}).concat([60]));
+    var rfAx={side:'L',off:42,lo:Math.floor(rfMin/20)*20,hi:nice(rfMax,20),step:20,col:CYAN};
+    var tvHi=Math.max(2,Math.ceil(Math.max.apply(null,tv.map(function(p){return p[1];}).concat([1]))*1.25));
+    var tvAx={side:'L',off:6,lo:0,hi:tvHi,step:1,col:ORG};
+    var veAx={side:'R',off:8,lo:0,hi:nice(Math.max.apply(null,ve.map(function(p){return p[1];}).concat([20]))*1.05,20),step:20,col:GRN};
+    var ven=chart(840,332,90,70,[{name:'Ve[L/min]',col:GRN,data:ve,axis:veAx},{name:'Rf[bpm]',col:CYAN,data:rf,axis:rfAx},{name:'Tv[L]',col:ORG,data:tv,axis:tvAx}].filter(function(l){return l.data.length;}),[rfAx,tvAx,veAx].concat(tgHi?[tgAx]:[]),'Ventilation');
+    out.ventilation=ven;
+  }
+  return out;
+}
+function fcGenerateVo2Graphs(){
+  var ser=fcVo2Series();
+  if(!ser){ if(typeof showToast==='function')showToast('No DataAverage data on this report yet. Import the VO₂ Master DataAverage file first.'); return; }
+  var g=fcVo2GraphSvgs(ser); if(!g){ if(typeof showToast==='function')showToast('Not enough data in the DataAverage file to draw the graphs.'); return; }
+  var done=[];
+  [['slot-vo2-metabolic',g.metabolic],['slot-vo2-ventilation',g.ventilation]].forEach(function(p){
+    if(!p[1])return;var sl=document.getElementById(p[0]);if(!sl)return;var im=sl.querySelector('.shot');if(!im)return;
+    im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(p[1]);sl.classList.add('has-img');done.push(p[0]);});
+  try{report.vo2.graphs={metabolic:(document.querySelector('#slot-vo2-metabolic .shot')||{}).src||'',ventilation:(document.querySelector('#slot-vo2-ventilation .shot')||{}).src||''};}catch(e){}
+  try{document.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+  if(typeof showToast==='function')showToast(done.length?'Graphs drawn from the DataAverage data (30-second averages).':'Could not draw the graphs from this data.');
+}
 /* Replace / Remove / Restore controls for a generated chart (economy, power vs cadence), like the
    VO2 graph slots. State lives on the chart box (data-fc-chart="img" | "off") so it saves with the report
    and stops the chart being regenerated over it. Editor-only: the buttons never print. */
@@ -1757,7 +1850,7 @@ function fcChartCtl(id){
   return '<div class="fc-chart-ctl no-print" data-for="'+id+'" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px;">'+
     '<button type="button" data-fcc="replace" style="'+b+'">Replace graph</button>'+
     '<button type="button" data-fcc="remove" style="'+b+'">Remove graph</button>'+
-    '<button type="button" data-fcc="restore" style="'+b+'">Restore generated graph</button>'+
+    '<button type="button" data-fcc="restore" style="'+b+'">Generate from data</button>'+
     '<input type="file" accept="image/*" data-fcc-file style="display:none;"></div>';
 }
 function economy(){
@@ -2735,6 +2828,7 @@ async function exportIgCard(){
 
 /* add / remove / download */
 document.getElementById("stage").addEventListener("click",e=>{
+  if(e.target.closest("[data-gen-vo2]")){fcGenerateVo2Graphs();return;}
   const _fcc=e.target.closest("[data-fcc]");
   if(_fcc){const ctl=_fcc.closest(".fc-chart-ctl"),host=ctl&&document.getElementById(ctl.getAttribute("data-for"));
     if(host){const act=_fcc.getAttribute("data-fcc");
@@ -3522,6 +3616,7 @@ document.getElementById("stage").addEventListener("click",e=>{
       else document.body.removeAttribute('data-fc-cadence');
     }catch(e){}
     pcStoreSamplesFromStages(d.stages);
+    try{ report.vo2.series=(d.series&&d.series.length)?d.series:((_prev&&_prev.series)||null); fcStoreVo2Series(report.vo2.series); }catch(e){}
     /* a new import resets the manual table highlight; keep a sex chosen earlier only
        when the file itself doesn't say (Details.txt is optional) */
     try{document.body.removeAttribute('data-fc-hl-cell');
