@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v135</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v136</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -1983,6 +1983,10 @@ function powerCadence(){
     '<input id="pc-to" type="number" step="1" min="0" placeholder="all" value="'+(r.to==null?'':r.to)+'" style="'+inSty+'"> W '+
     '<span style="color:#8FA096;">(blank = show all; lower the upper value to drop the top end)</span></div>';
   /* per-stage entry boxes only when there is no imported per-reading RPM */
+  /* editor-only warning when the stage powers can't be watts next to the thresholds (e.g. km/h stages in a bike report) */
+  var _mx=Math.max.apply(null,powers.length?powers:[0]),_th=[parseFloat(report.aet&&report.aet.speed),parseFloat(report.ant&&report.ant.speed)].filter(function(t){return !isNaN(t)&&t>0;});
+  var pcWarn=(powers.length&&_th.length&&_mx<Math.min.apply(null,_th)*0.5)
+    ? '<div class="pc-cad-edit no-print" style="margin:6px 0 2px;font-size:12px;color:#c0392b;">&#9888; The VO\u2082 stage powers (up to '+_mx+') are far below your thresholds ('+_th.join(' / ')+' W), so they look like km/h from a treadmill file. Re-import a bike VO\u2082 file, or check the stage table in the appendix.</div>' : '';
   var strip = pcHasFuzzy()
     ? '<div class="pc-cad-edit no-print" style="margin:4px 0 2px;font-size:12px;color:#6b746f;">Cadence read per reading from the VO₂ Master file.</div>'
     : '<div class="pc-cad-edit no-print" style="margin:4px 0 2px;font-size:12px;color:#6b746f;">'+
@@ -1998,7 +2002,7 @@ function powerCadence(){
   return '<div class="sheet">'+rh()+eyb('powerCadence','Power vs cadence')+
     '<h2 class="title">Power vs Cadence</h2>'+
     '<div class="combo-chart" id="pc-chart">'+powerCadenceChart()+'</div>'+
-    rangeCtl+strip+
+    rangeCtl+pcWarn+strip+
     '<div class="subsec" style="margin-top:14px;">'+
       '<p '+psty+'margin:0 0 9px;">'+p1+'</p>'+
       '<p '+psty+'margin:0 0 9px;">'+p2+'</p>'+
@@ -3469,6 +3473,15 @@ document.getElementById("stage").addEventListener("click",e=>{
     var curKind=(TEST_TYPES[report.testType]||{}).kind;
     var vt=(curKind==='vo2'||curKind==='combined') ? report.testType
          : ((d.modality==='bike')?'vo2_bike':'vo2_treadmill');
+    /* The file's own modality wins: a treadmill file (km/h stages) imported into a bike report -
+       or the reverse - would leave stage speeds in the wrong units and break the Power vs Cadence,
+       economy and fractional-utilisation pages. Move to the matching VO2 / combined report. */
+    var _dm=(d.modality==='bike'||d.modality==='treadmill')?d.modality:null;
+    if(_dm&&(curKind==='vo2'||curKind==='combined')&&_dm!==report.modality){
+      var _alt=(curKind==='combined'?'combined_':'vo2_')+_dm;
+      if(TEST_TYPES[_alt]){vt=_alt;
+        try{if(typeof showToast==='function')showToast('That VO\u2082 file is a '+_dm+' test, so the report was switched to '+TEST_TYPES[_alt].label+'.');}catch(e){}}
+    }
     /* selectTestType re-renders from demo data, which would WIPE the lactate data-
        collection table (its entered values plus the permanent baseline + warm-up
        rows). Capture it first and restore it after, so importing the VO2 files never
