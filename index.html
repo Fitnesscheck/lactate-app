@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v141</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v142</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -2387,7 +2387,7 @@ function fractional(){
       defItem({t:"Unsustainable",d:"From your anaerobic threshold up to VO₂ max. Lactate production that outpaces clearance and cannot be sustained."})+
     '</div>'+
     /* Working table, on the page. #fu-table-wrap id kept so computeFractional() updates it. */
-    '<h3 class="vo2-sub" style="margin:26px 0 4px;">The numbers behind it</h3>'+
+    '<h3 class="vo2-sub" style="margin:26px 0 4px;">The share at each threshold</h3>'+
     '<p class="no-print" style="font-size:11px;color:#6b746f;margin:0 0 8px;">Tip: click a <b>VO₂</b> value below (VO₂ max or the VO₂ at a threshold) to edit it - the fractional-utilisation %s and the donut update automatically.</p>'+
     '<div id="fu-table-wrap">'+(res?fuTableHtml(res):'<div class="fu-note">Enter at least 3 VO₂ stages (in the appendix) to fit the curve.</div>')+'</div>'+
     /* Example profiles for context (men/women toggle; same %s, VO₂ max scaled). */
