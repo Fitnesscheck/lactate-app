@@ -346,7 +346,7 @@
   .defs dd{font-size:12.5px;line-height:1.55;color:#2c332f;margin:3px 0 0;}
   .defs a{color:var(--green-dark);}
 
-  .chart-builder{background:var(--dark);border-bottom:1px solid #1f2e28;}
+  .chart-builder{background:var(--dark);border-bottom:1px solid #1f2e28;max-width:760px;border-right:1px solid #1f2e28;}
   .chart-builder summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--cream);list-style:none;display:flex;align-items:center;gap:8px;padding:12px 22px;user-select:none;}
   .chart-builder summary::marker,.chart-builder summary::-webkit-details-marker{display:none;}
   .cb-arrow{color:var(--green);display:inline-block;transition:transform 0.18s;}
@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v137</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v138</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -399,7 +399,7 @@
   </div>
 </div>
 <details class="chart-builder no-print" id="collect-panel">
-  <summary><span class="cb-arrow">&#9656;</span> Data collection &mdash; enter test data (iPad-friendly)</summary>
+  <summary><span class="cb-arrow">&#9656;</span> Data collection</summary>
   <div class="cb-inner" style="flex-direction:column;align-items:stretch;gap:12px;">
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;font-size:12px;color:#9fdcc6;">
       <label>Warm-up (km/h)<br><input id="dc-warmup" type="number" inputmode="decimal" step="0.1" placeholder="km/h" style="width:92px;background:#16201B;color:var(--cream);border:1px solid #2A3A33;border-radius:8px;padding:9px 8px;font-size:16px;font-family:inherit;"></label>
@@ -446,7 +446,7 @@
   <div class="cb-status" id="dc-status">Enter warm-up + predicted top, set the number of steps (default 8), then Build steps. Baseline &amp; warm-up rows are always included; fill HR / lactate / RPE per step. Warm-up 10 min, steps 4 min; &ldquo;Add step&rdquo; continues the same increment.</div>
 </details>
 <details class="chart-builder no-print" id="engine-panel">
-  <summary><span class="cb-arrow">&#9656;</span> Threshold engine &mdash; compute candidates from the appendix data</summary>
+  <summary><span class="cb-arrow">&#9656;</span> Threshold engine</summary>
   <div class="cb-inner" style="flex-direction:column;align-items:stretch;gap:10px;">
     <div class="cb-btns" style="align-items:center;">
       <button class="btn" id="te-run">&#129518; Compute thresholds</button>
@@ -456,7 +456,7 @@
   <div class="cb-status" id="te-status">Fill the appendix raw data table, then compute. The engine proposes candidates &mdash; you choose which to use.</div>
 </details>
 <details class="chart-builder no-print" id="chart-builder">
-  <summary><span class="cb-arrow">▸</span> Chart builder - reads from the appendix raw data table</summary>
+  <summary><span class="cb-arrow">▸</span> Chart builder</summary>
   <div class="cb-inner">
     <div class="cb-field"><label>Aerobic threshold (km/h)</label><input type="number" id="cb-aet" step="0.1" min="0" style="width:90px;background:#16201B;color:#1D9E75;border:1px solid #1D9E75;border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;font-weight:500;"></div>
     <div class="cb-field"><label>Aerobic HR (bpm)</label><input type="number" id="cb-aet-hr" step="1" min="0" style="width:90px;background:#16201B;color:#1D9E75;border:1px solid #1D9E75;border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;font-weight:500;"></div>
@@ -475,7 +475,7 @@
   <div class="cb-status" id="cb-status">Fill in the appendix raw data table, enter thresholds, then click Generate.</div>
 </details>
 <details class="chart-builder no-print" id="backend-panel">
-  <summary><span class="cb-arrow">&#9656;</span> Backend &amp; AI &mdash; draft prose, save to library</summary>
+  <summary><span class="cb-arrow">&#9656;</span> Backend &amp; AI</summary>
   <div class="cb-inner" style="flex-direction:column;align-items:stretch;">
     <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;">
       <div class="cb-field" style="flex:1;min-width:240px;">
@@ -517,7 +517,7 @@
   <div class="cb-status ok" id="sd-status">Your edits autosave to this browser. Open a saved report any time.</div>
 </details>
 <details class="chart-builder no-print" id="cloud-panel">
-  <summary><span class="cb-arrow">&#9656;</span> &#9729; Cloud reports (shared &mdash; survive browser, device &amp; your partner)</summary>
+  <summary><span class="cb-arrow">&#9656;</span> &#9729; Cloud reports (stored in the cloud)</summary>
   <div class="cb-inner" style="flex-direction:column;align-items:stretch;gap:10px;">
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
       <button class="btn" id="cl-save">&#9729; Save to cloud</button>
@@ -3758,12 +3758,11 @@ document.getElementById("stage").addEventListener("click",e=>{
        token lives in localStorage only. Do not add password to this selector. */
     document.querySelectorAll('input[type=text],input[type=number],input[type=url]').forEach(function(i){if(i.id)i.setAttribute('value',i.value);});
     document.querySelectorAll('textarea').forEach(function(t){t.textContent=t.value;});
-    /* detach transient UI so it isn't baked in */
-    var tmp=[].slice.call(document.querySelectorAll('#fc-resume-bar,#fc-toast,#fc-notes-fab,#fc-notes-panel,#fc-pg-tools'));
-    var spots=tmp.map(function(node){return [node,node.parentNode,node.nextSibling];});
-    tmp.forEach(function(node){if(node.parentNode)node.parentNode.removeChild(node);});
-    var h=document.documentElement.outerHTML;
-    spots.forEach(function(s){if(s[1])s[1].insertBefore(s[0],s[2]);});
+    /* strip transient UI from a CLONE so it isn't baked in. (Detaching the live nodes dropped the
+       cursor out of the Notes box while typing, and could lose the nodes altogether.) */
+    var clone=document.documentElement.cloneNode(true);
+    [].slice.call(clone.querySelectorAll('#fc-resume-bar,#fc-toast,#fc-notes-fab,#fc-notes-panel,#fc-pg-tools')).forEach(function(node){if(node.parentNode)node.parentNode.removeChild(node);});
+    var h=clone.outerHTML;
     h=h.replace('document.getElementById("stage").innerHTML = assembleReport();/*FC_LOAD_RENDER*/','/* stage: restored from autosave */');
     h=h.replace('if(a)a.value=report.aet.speed;if(n)n.value=report.ant.speed;','/* thresholds: restored from autosave */');
     return '<!DOCTYPE html>\n'+h;
