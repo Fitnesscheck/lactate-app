@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v136</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v137</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -3388,8 +3388,8 @@ document.getElementById("stage").addEventListener("click",e=>{
     var dataN=(c.data?1:0);
     var html='<div style="color:#9fdcc6;margin-bottom:3px;">'+dataN+' of 1 required file staged'+(c.pdf?' &middot; PDF added':'')+':</div>'+
       row(!!c.data,'DataAverage.xlsx',c.data)+
-      row(!!c.txt,'Details.txt',c.txt,true)+
-      row(!!c.prot,'Protocol file',c.prot,true)+
+      (c.txt?row(true,'Details.txt',c.txt,true):'')+
+      (c.prot?row(true,'Protocol file',c.prot,true):'')+
       row(!!c.pdf,'Session PDF (graphs)',c.pdf,true);
     if(c.other.length)html+='<div style="color:#e0b48a;margin-top:2px;">Not recognised: '+c.other.map(function(f){return f.name;}).join(', ')+'</div>';
     if(extra)html+='<div style="margin-top:5px;color:#9fdcc6;">'+extra+'</div>';
@@ -3441,18 +3441,51 @@ document.getElementById("stage").addEventListener("click",e=>{
     btn.disabled=false;
   });
   /* map the backend payload onto report.vo2 and switch to the VO2 report */
+  /* Snapshot what a re-render of the report would otherwise throw away: text the doctor edited
+     (blocks, and the analysis / recommendation / definition lists they changed), the cover
+     name, and every uploaded or generated image. fcRestoreWork puts it back afterwards. */
+  function fcCaptureWork(){
+    var w={edits:{},lists:[],imgs:{},client:''};
+    try{w.edits=window.fcExtractEdits(document)||{};}catch(e){}
+    ['an-list','rec-list','def-list'].forEach(function(id){
+      document.querySelectorAll('[data-section] #'+id).forEach(function(el){
+        var sec=el.closest('[data-section]');
+        if(sec&&el.querySelector('[data-fc-edited="1"]'))w.lists.push({sec:sec.getAttribute('data-section'),id:id,html:el.innerHTML});
+      });
+    });
+    document.querySelectorAll('#stage .imgslot.has-img').forEach(function(sl){var im=sl.querySelector('.shot');if(sl.id&&im&&im.getAttribute('src'))w.imgs[sl.id]=im.getAttribute('src');});
+    var cn=document.querySelector('.cov-name');if(cn)w.client=(cn.textContent||'').trim();
+    return w;
+  }
+  function fcRestoreWork(w,sameType){
+    if(!w)return;
+    if(sameType){w.lists.forEach(function(l){var el=document.querySelector('[data-section="'+l.sec+'"] #'+l.id);if(el)el.innerHTML=l.html;});}
+    try{window.fcApplyEdits(w.edits);}catch(e){}
+    Object.keys(w.imgs).forEach(function(id){
+      if(/^slot-vo2-(metabolic|ventilation)$/.test(id))return;   /* the new import sets these itself */
+      var sl=document.getElementById(id);if(sl&&!sl.classList.contains('has-img'))fcSetSlotImage(id,w.imgs[id]);
+    });
+  }
   window.applyVo2=function(d){
     var a=d.athlete||{};
     if(a.name&&String(a.name).trim())report.client=String(a.name).trim();  /* athlete name -> cover + quick-ref card */
+    /* Re-importing must only replace what these files supply. Keep what the report already has
+       (athlete details, graphs) when the new files don't carry it, and keep everything the doctor
+       has written - see fcCaptureWork / fcRestoreWork. */
+    var _prev=(report.vo2&&report.vo2._imported)?report.vo2:null;
+    var _work=fcCaptureWork();
+    var _typeBefore=report.testType;
+    function _pick(nv,pv,empty){return (nv!=null&&nv!==''&&nv!=='-')?nv:(pv!=null&&pv!==''?pv:empty);}
+    if(!(a.name&&String(a.name).trim())){ if(_work.client)report.client=_work.client; }
     report.vo2={
-      age:a.age, sex:a.sex||'', height:a.height_cm, weight:a.weight_kg,
-      userPiece:a.user_piece||'-', maskSize:a.mask_size||'-',
+      age:_pick(a.age,_prev&&_prev.age,a.age), sex:_pick(a.sex,_prev&&_prev.sex,''), height:_pick(a.height_cm,_prev&&_prev.height,a.height_cm), weight:_pick(a.weight_kg,_prev&&_prev.weight,a.weight_kg),
+      userPiece:_pick(a.user_piece,_prev&&_prev.userPiece,'-'), maskSize:_pick(a.mask_size,_prev&&_prev.maskSize,'-'),
       vo2max:d.vo2max, maxHR:d.max_hr, topSpeed:d.top_speed,
-      duration:d.duration||a.duration||'',
+      duration:_pick(d.duration||a.duration,_prev&&_prev.duration,''),
       stages:(d.stages||[]).map(function(s){return {step:s.step,speed:s.speed,vo2:s.vo2,hr:s.hr,samples:s.samples||null,rpm_all:s.rpm_all||null};}),
       /* keep the cropped PDF graphs on report.vo2 so they persist across re-renders,
          test-type switches and saved drafts (the DOM slots alone don't survive). */
-      graphs:(d.graphs&&(d.graphs.metabolic||d.graphs.ventilation))?{metabolic:d.graphs.metabolic||'',ventilation:d.graphs.ventilation||''}:null,
+      graphs:(d.graphs&&(d.graphs.metabolic||d.graphs.ventilation))?{metabolic:d.graphs.metabolic||'',ventilation:d.graphs.ventilation||''}:((_prev&&_prev.graphs&&_prev._modality===(d.modality||report.modality))?_prev.graphs:null),   /* no PDF this time: keep the graphs already on the report */
       _imported:true, _modality:(d.modality||report.modality)   /* so a later type switch (e.g. to Combined) keeps this real data instead of reseeding demo */
     };
     /* Capture per-stage cadence (RPM) from the import when the backend provides it,
@@ -3497,6 +3530,7 @@ document.getElementById("stage").addEventListener("click",e=>{
       if(typeof refreshComboQuickRef==='function')refreshComboQuickRef();
     }
     var picker=document.querySelector('.type-picker select'); if(picker)picker.value=vt;
+    try{fcRestoreWork(_work,_typeBefore===report.testType);}catch(e){}
     if(a.test_date){
       var dt=(typeof fmtDMY==='function')?fmtDMY(a.test_date):a.test_date;
       report.date=dt;
