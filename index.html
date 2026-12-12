@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v142</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v143</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -1998,17 +1998,25 @@ function pcStages(){
    narrow power band centred on the stage power, loaded stages only (so no rest drops).
    Empty when the import carried no per-sample RPM (then the chart uses the 8-point line). */
 function pcSampleLine(){
-  var stages=(report.vo2&&report.vo2.stages)||[];
-  var powers=stages.map(function(s){return parseFloat(s.speed);}).filter(function(x){return !isNaN(x)&&x>0;});
+  /* Stage powers come from the VO2 stage TABLE (what the report shows), not report.vo2.stages: in a
+     reopened / restored report the latter can still be the demo stages (km/h), which put the real
+     cadence readings at 8-16 "W". The per-reading RPMs come from the stage itself when it matches the
+     table row, else from the copy saved on <body>. */
+  var rows=[];
+  document.querySelectorAll('#vo2-body tr').forEach(function(tr){var c=tr.querySelectorAll('td');if(c.length<3)return;rows.push(parseFloat(c[1].textContent));});
+  var rs=(report.vo2&&report.vo2.stages)||[], store=pcGetSampleStore();
+  var stages=rows.length?rows.map(function(P,i){var st=rs[i];var same=st&&Math.abs(parseFloat(st.speed)-P)<0.01;return {P:P,st:same?st:null,i:i};})
+                        :rs.map(function(st,i){return {P:parseFloat(st.speed),st:st,i:i};});
+  var powers=stages.map(function(x){return x.P;}).filter(function(x){return !isNaN(x)&&x>0;});
   if(powers.length<2)return [];
   var sorted=powers.slice().sort(function(a,b){return a-b;});
   var minGap=Infinity; for(var i=1;i<sorted.length;i++){var g=sorted[i]-sorted[i-1]; if(g>0)minGap=Math.min(minGap,g);}
   if(!isFinite(minGap))minGap=powers[0]||1;
-  var bandW=minGap*0.72, pts=[], store=pcGetSampleStore();
-  stages.forEach(function(st,si){
-    var P=parseFloat(st.speed); if(isNaN(P)||P<=0)return;
-    var samp=pcStageRpms(st);
-    if(!samp.length&&Array.isArray(store[si]))samp=store[si].map(parseFloat).filter(function(r){return !isNaN(r)&&r>0;});
+  var bandW=minGap*0.72, pts=[];
+  stages.forEach(function(x){
+    var P=x.P; if(isNaN(P)||P<=0)return;
+    var samp=x.st?pcStageRpms(x.st):[];
+    if(!samp.length&&Array.isArray(store[x.i]))samp=store[x.i].map(parseFloat).filter(function(r){return !isNaN(r)&&r>0;});
     if(!samp.length)return;
     var N=samp.length;
     samp.forEach(function(r,j){var frac=(N<=1)?0.5:j/(N-1); pts.push([P+(frac-0.5)*bandW, r]);});
