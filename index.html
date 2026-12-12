@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v143</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v144</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -2019,7 +2019,7 @@ function pcSampleLine(){
     if(!samp.length&&Array.isArray(store[x.i]))samp=store[x.i].map(parseFloat).filter(function(r){return !isNaN(r)&&r>0;});
     if(!samp.length)return;
     var N=samp.length;
-    samp.forEach(function(r,j){var frac=(N<=1)?0.5:j/(N-1); pts.push([P+(frac-0.5)*bandW, r]);});
+    samp.forEach(function(r,j){var frac=(N<=1)?0.5:j/(N-1); pts.push([P+(frac-0.5)*bandW, r, P]);});   /* 3rd = the stage's own power */
   });
   pts.sort(function(a,b){return a[0]-b[0];});
   return pts;
@@ -2038,7 +2038,9 @@ function powerCadenceChart(){
   var fuzzyAll=pcSampleLine(), simpleAll=pcStages(), usingFuzzy=fuzzyAll.length>=4;
   var allPts=usingFuzzy?fuzzyAll:simpleAll;
   if(!allPts.length) return '<div class="fu-note" style="padding:30px 12px;text-align:center;color:#8FA096;">Cadence will appear here once a bike VO₂ file is imported, or enter it per stage below.</div>';
-  var pts=allPts.filter(function(p){return pcInRange(p[0],r);});
+  /* the power range selects WHOLE stages (by the stage's own power) - the readings are only spread sideways
+     for drawing, so filtering on their drawn position cut stages in half and skewed the average */
+  var pts=allPts.filter(function(p){return pcInRange(p.length>2?p[2]:p[0],r);});
   if(!pts.length) return '<div class="fu-note" style="padding:30px 12px;text-align:center;color:#8FA096;">No readings in the selected power range — widen it below.</div>';
   var W=600,H=300,mL=56,mR=20,mT=20,mB=52,i;
   var xs=pts.map(function(p){return p[0];}), ys=pts.map(function(p){return p[1];});
