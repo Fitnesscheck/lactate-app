@@ -389,7 +389,7 @@
   <div class="url">fitnesscheck.co.uk</div>
 </div>
 <div class="toolbar">
-  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v144</span></div>
+  <div class="t-left">Fitness<b>Check</b> · report editor <span style="color:#8FA096;font-size:11px;font-weight:400;margin-left:6px;">fc-v145</span></div>
   <div class="t-right">
     <span class="hint">Click any text to edit. Use + / ✕ to add or remove sections. Upload graphs, then Save as PDF (A4, margins None, background graphics on). Edits aren't saved on reload - print before closing.</span>
     <button class="btn" style="background:#2A3A33;color:var(--cream);" onclick="saveAsDraft()">Save draft</button>
@@ -4840,8 +4840,21 @@ document.getElementById("stage").addEventListener("click",e=>{
     var psi=Math.log(m.intensity);
     var fit=loglogFit(data,psi);                 /* computed in both modes so the axes never shift on toggle */
     var showFit=(mode==='fit')&&!!fit;
-    var xmin=Math.min.apply(null,curve.map(function(p){return p[0];})),xmax=Math.max.apply(null,curve.map(function(p){return p[0];}));
+    var cxmin=Math.min.apply(null,curve.map(function(p){return p[0];})),xmax=Math.max.apply(null,curve.map(function(p){return p[0];}));
     var tf=function(p){return {x:p.x,lx:Math.log(p.x),ly:Math.log(p.y)};};   /* x kept raw: it is the exclusion key */
+    /* The x-axis starts at the lowest real reading (included or excluded) / fit vertex, NOT at the start of the
+       fitted curve: the curve can run down to a near-zero baseline intensity (ln = -2 or less), which squashed
+       every reading into the right-hand corner of the graph. */
+    var allPts=pts.concat(exc||[]).filter(function(p){return p.x>0&&p.y>0;}).map(tf);
+    var xmin=cxmin;
+    if(allPts.length){
+      var dmin=Math.min.apply(null,allPts.map(function(p){return p.lx;}));
+      if(fit)fit.verts.forEach(function(p){dmin=Math.min(dmin,p[0]);});
+      dmin=Math.min(dmin,psi);
+      var pad=((xmax-dmin)||1)*0.04;
+      xmin=Math.max(cxmin,dmin-pad);
+    }
+    curve=curve.filter(function(p){return p[0]>=xmin-1e-9;});
     var P=pts.filter(function(p){return p.x>0&&p.y>0;}).map(tf)
              .filter(function(p){return p.lx>=xmin-1e-9&&p.lx<=xmax+1e-9;});
     var ys=curve.map(function(p){return p[1];}).concat(P.map(function(p){return p.ly;}));
